@@ -1,4 +1,4 @@
-import { Banknote, ChartColumn, History, Settings } from 'lucide-react'
+import { ChartColumn, History, Settings } from 'lucide-react'
 import {
   HashRouter,
   Navigate,
@@ -7,22 +7,14 @@ import {
 } from 'react-router-dom'
 import PagePlaceholder from './components/common/PagePlaceholder'
 import AppLayout from './components/layout/AppLayout'
+import CashierPage from './features/cashier/CashierPage'
 
 export default function App() {
   return (
     <HashRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route
-            index
-            element={
-              <PagePlaceholder
-                title="Kasir"
-                description="Catat pembayaran dan kembalian dengan mudah."
-                icon={Banknote}
-              />
-            }
-          />
+          <Route index element={<CashierPage />} />
 
           <Route
             path="riwayat"

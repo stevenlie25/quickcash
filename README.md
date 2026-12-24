@@ -7,7 +7,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 
 - Tahap 1: inisialisasi proyek selesai.
 - Tahap 2: fondasi antarmuka selesai.
-- Tahap berikutnya: antarmuka input transaksi kasir.
+- Tahap 3: antarmuka kasir selesai.
+- Tahap berikutnya: business logic dan validasi transaksi.
 
 ## Sudah tersedia
 
@@ -15,10 +16,19 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Header QuickCash dan akses Pengaturan.
 - Navigasi bawah: Kasir, Riwayat, dan Statistik.
 - Routing menggunakan HashRouter.
-- Halaman sementara untuk setiap menu.
+- Input manual pembayaran dan kembalian dengan format rupiah.
+- Tombol pembayaran cepat 100 rb–1 juta dan tambahan +50 rb.
+- Tombol kembalian Pas, +5 rb, +10 rb, +20 rb, dan +50 rb.
+- Pilihan delapan nama orang yang menyerahkan uang.
+- Perhitungan harga asli secara otomatis.
+- Reset input pembayaran dan reset seluruh formulir.
+- Tombol Simpan transaksi yang sementara dinonaktifkan.
 
-Formulir transaksi, kalkulasi, database lokal, pencarian riwayat,
-statistik, backup/restore, dan dukungan PWA/offline belum diimplementasikan.
+Halaman Riwayat, Statistik, dan Pengaturan masih berupa placeholder.
+
+Validasi bisnis lengkap, database lokal, pencarian riwayat,
+statistik, backup/restore, dan dukungan PWA/offline belum
+diimplementasikan. Data input belum disimpan ke database.
 
 ## Teknologi
 
@@ -56,5 +66,18 @@ npm run preview
 - Refresh pada halaman Riwayat berhasil.
 - Tombol Back browser berhasil.
 - Tampilan diperiksa pada simulasi viewport 428 × 926 di Chrome.
+
+Pengujian langsung di Safari iPhone belum dilakukan.
+
+## Pemeriksaan Tahap 3
+
+- ESLint berhasil.
+- TypeScript dan production build berhasil.
+- Input nominal dan penolakan format tidak valid telah dicoba.
+- Tampilan formulir kosong dan terisi telah diperiksa di Chrome.
+- Contoh pembayaran Rp400.000 dan kembalian Rp20.000
+  menampilkan harga asli Rp380.000.
+- Nama yang dipilih ditampilkan dengan penanda aktif.
+- Tombol Simpan transaksi masih nonaktif.
 
 Pengujian langsung di Safari iPhone belum dilakukan.
