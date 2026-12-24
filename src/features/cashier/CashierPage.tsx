@@ -19,7 +19,9 @@ export default function CashierPage() {
     updateHandedBy,
     increasePayment,
     increaseChange,
-    validateForSubmit,
+    saveTransaction,
+    isSaving,
+    saveFeedback,
     resetForm,
   } = useCashierForm()
 
@@ -45,7 +47,12 @@ export default function CashierPage() {
         Catat pembayaran dan kembalian dengan mudah.
       </p>
 
-      <div className="mt-6 space-y-5">
+      <fieldset
+        disabled={isSaving}
+        aria-busy={isSaving}
+        aria-label="Formulir transaksi"
+        className="mt-6 min-w-0 space-y-5 disabled:opacity-60"
+      >
         <div className="rounded-3xl border border-slate-200 bg-white p-5">
           <MoneyInput
             id="amount-received"
@@ -156,22 +163,35 @@ export default function CashierPage() {
 
             <button
               type="button"
-              onClick={validateForSubmit}
+              onClick={saveTransaction}
+              disabled={isSaving}
               aria-describedby="save-availability"
-              className="min-h-12 rounded-2xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+              className="min-h-12 rounded-2xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Simpan transaksi
+              {isSaving ? 'Menyimpan…' : 'Simpan transaksi'}
             </button>
           </div>
 
+          {saveFeedback && (
+            <p
+              role={saveFeedback.type === 'error' ? 'alert' : 'status'}
+              className={`mt-3 rounded-xl p-3 text-sm ${
+                saveFeedback.type === 'error'
+                  ? 'bg-red-50 text-red-700'
+                  : 'bg-green-50 text-green-800'
+              }`}
+            >
+              {saveFeedback.message}
+            </p>
+          )}
           <p
             id="save-availability"
             className="mt-3 text-center text-xs leading-5 text-slate-500"
           >
-            Saat ini tombol hanya memeriksa isian. Transaksi belum disimpan.
+            Transaksi disimpan di browser pada perangkat ini.
           </p>
         </div>
-      </div>
+      </fieldset>
     </section>
   )
 }

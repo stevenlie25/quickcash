@@ -9,7 +9,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tahap 2: fondasi antarmuka selesai.
 - Tahap 3: antarmuka kasir selesai.
 - Tahap 4: business logic dan validasi transaksi selesai.
-- Tahap berikutnya: database lokal menggunakan Dexie dan IndexedDB.
+- Tahap 5: penyimpanan transaksi lokal selesai.
+- Tahap berikutnya: riwayat transaksi, pencarian, edit, dan pembatalan.
 
 ## Sudah tersedia
 
@@ -25,17 +26,24 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Reset input pembayaran dan reset seluruh formulir.
 - Validasi nominal, pilihan nama, dan batas integer aman.
 - Pesan wajib isi muncul setelah menekan Simpan.
-- Tombol Simpan saat ini memeriksa isian tanpa menyimpan transaksi.
+- Penyimpanan transaksi lokal menggunakan Dexie dan IndexedDB.
+- ID unik serta timestamp pencatatan otomatis.
+- Penguncian formulir selama penyimpanan untuk mencegah submit ganda.
+- Input dikosongkan setelah penyimpanan berhasil.
+- Input dipertahankan jika penyimpanan gagal dan dapat dicoba kembali.
 
 Halaman Riwayat, Statistik, dan Pengaturan masih berupa placeholder.
 
-Database lokal, pencarian riwayat, statistik, backup/restore,
-dan dukungan PWA/offline belum diimplementasikan.
-Data input belum disimpan ke database.
+Pencarian riwayat, statistik, backup/restore, dan dukungan
+PWA/offline belum diimplementasikan.
 
 ## Teknologi
 
-React, TypeScript, Vite, Tailwind CSS, React Router, dan Lucide React.
+React, TypeScript, Vite, Tailwind CSS, React Router,
+Lucide React, Dexie, dan IndexedDB.
+
+Pengujian menggunakan Vitest, fake-indexeddb,
+React Testing Library, dan jsdom.
 
 ## Menjalankan proyek
 
@@ -95,5 +103,22 @@ npm run preview
 - Reset mengosongkan formulir dan pesan kesalahan.
 - Input tidak valid dan penambahan yang melewati batas aman ditolak.
 - Tombol Simpan belum melakukan penyimpanan database.
+
+
+## Pemeriksaan Tahap 5
+
+- Total 89 test berhasil:
+  - 70 test logika transaksi.
+  - 12 test repository database.
+  - 7 test alur formulir.
+- ESLint, TypeScript, dan production build berhasil.
+- Repository memvalidasi ulang data sebelum menyimpan.
+- ID unik, nama, nominal, status, dan timestamp tersimpan.
+- Input dikosongkan hanya setelah penyimpanan berhasil.
+- Gagal simpan mempertahankan input dan mengizinkan percobaan ulang.
+- Permintaan simpan berulang selama proses berlangsung diabaikan.
+- Persistensi diperiksa melalui production preview localhost:4173.
+- Record tetap tersedia setelah tab ditutup dan dibuka kembali.
+- Tampilan diperiksa pada simulasi viewport 428 × 926 di Chrome.
 
 Pengujian langsung di Safari iPhone belum dilakukan.
