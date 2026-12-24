@@ -30,3 +30,6 @@ playwright-report/
 test-results/
 backups/
 exports/
+
+# Vitest reports and artifacts
+.vitest/

@@ -1,59 +1,27 @@
-import { useState } from 'react'
 import MoneyInput from '../../components/common/MoneyInput'
+import HandoverPersonSelector from './components/HandoverPersonSelector'
 import QuickAmountButton from './components/QuickAmountButton'
 import {
   CHANGE_INCREMENTS,
-  PAYMENT_INCREMENT,
   PAYMENT_PRESETS,
 } from './constants'
-import HandoverPersonSelector from './components/HandoverPersonSelector'
-import type { CashHandoverPerson } from './constants'
+import { useCashierForm } from './hooks/useCashierForm'
 
 export default function CashierPage() {
-  const [amountReceived, setAmountReceived] = useState<number | null>(null)
-  const [changeGiven, setChangeGiven] = useState<number | null>(null)
-  const [paymentError, setPaymentError] = useState<string>()
-  const [changeError, setChangeError] = useState<string>()
-  const [handedBy, setHandedBy] = useState<CashHandoverPerson | null>(null)
-
-  function updatePayment(value: number | null) {
-    setPaymentError(undefined)
-    setAmountReceived(value)
-  }
-
-  function updateChange(value: number | null) {
-    setChangeError(undefined)
-    setChangeGiven(value)
-  }
-
-  function increasePayment() {
-    const nextValue = (amountReceived ?? 0) + PAYMENT_INCREMENT
-
-    if (!Number.isSafeInteger(nextValue)) {
-      setPaymentError('Penambahan ditolak karena nominal terlalu besar.')
-      return
-    }
-
-    updatePayment(nextValue)
-  }
-
-  function increaseChange(increment: number) {
-    const nextValue = (changeGiven ?? 0) + increment
-
-    if (!Number.isSafeInteger(nextValue)) {
-      setChangeError('Penambahan ditolak karena nominal terlalu besar.')
-      return
-    }
-
-    updateChange(nextValue)
-  }
-
-  const transactionAmount =
-    amountReceived !== null &&
-    changeGiven !== null &&
-    amountReceived > changeGiven
-      ? amountReceived - changeGiven
-      : null
+  const {
+    amountReceived,
+    changeGiven,
+    handedBy,
+    transactionAmount,
+    errors,
+    updatePayment,
+    updateChange,
+    updateHandedBy,
+    increasePayment,
+    increaseChange,
+    validateForSubmit,
+    resetForm,
+  } = useCashierForm()
 
   const formattedTransactionAmount =
     transactionAmount === null
@@ -63,14 +31,6 @@ export default function CashierPage() {
           currency: 'IDR',
           maximumFractionDigits: 0,
         }).format(transactionAmount)
-
-  function resetForm() {
-    setAmountReceived(null)
-    setChangeGiven(null)
-    setHandedBy(null)
-    setPaymentError(undefined)
-    setChangeError(undefined)
-  }
 
   return (
     <section aria-labelledby="cashier-title">
@@ -92,7 +52,7 @@ export default function CashierPage() {
             label="Uang dibayar"
             value={amountReceived}
             onValueChange={updatePayment}
-            error={paymentError}
+            error={errors.amountReceived}
           />
 
           <div
@@ -127,7 +87,7 @@ export default function CashierPage() {
             label="Uang kembalian"
             value={changeGiven}
             onValueChange={updateChange}
-            error={changeError}
+            error={errors.changeGiven}
           />
 
           <div
@@ -156,7 +116,8 @@ export default function CashierPage() {
 
         <HandoverPersonSelector
           value={handedBy}
-          onValueChange={setHandedBy}
+          onValueChange={updateHandedBy}
+          error={errors.handedBy}
         />
 
         <section
@@ -195,9 +156,9 @@ export default function CashierPage() {
 
             <button
               type="button"
-              disabled
+              onClick={validateForSubmit}
               aria-describedby="save-availability"
-              className="min-h-12 rounded-2xl bg-green-700 px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-12 rounded-2xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
               Simpan transaksi
             </button>
@@ -207,7 +168,7 @@ export default function CashierPage() {
             id="save-availability"
             className="mt-3 text-center text-xs leading-5 text-slate-500"
           >
-            Penyimpanan transaksi belum tersedia.
+            Saat ini tombol hanya memeriksa isian. Transaksi belum disimpan.
           </p>
         </div>
       </div>
