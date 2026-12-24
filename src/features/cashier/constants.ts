@@ -20,16 +20,7 @@ export const CHANGE_INCREMENTS = [
   { label: '+50 rb', value: 50000 },
 ] as const
 
-export const CASH_HANDOVER_PEOPLE = [
-  'Papa',
-  'Mama',
-  'Isma',
-  'Aulia',
-  'Abdul',
-  'Siwa',
-  'Risna',
-  'Stev',
-] as const
-
-export type CashHandoverPerson =
-  (typeof CASH_HANDOVER_PEOPLE)[number]
+export {
+  CASH_HANDOVER_PEOPLE,
+  type CashHandoverPerson,
+} from '../../types/transaction'
