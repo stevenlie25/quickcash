@@ -1,75 +1,60 @@
-# React + TypeScript + Vite
+# QuickCash
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi pencatatan transaksi tunai sederhana untuk kasir toko tradisional.
+Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 
-Currently, two official plugins are available:
+## Status pengembangan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Tahap 1: inisialisasi proyek selesai.
+- Tahap 2: fondasi antarmuka selesai.
+- Tahap berikutnya: antarmuka input transaksi kasir.
 
-## React Compiler
+## Sudah tersedia
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Layout mobile dengan warna utama hijau.
+- Header QuickCash dan akses Pengaturan.
+- Navigasi bawah: Kasir, Riwayat, dan Statistik.
+- Routing menggunakan HashRouter.
+- Halaman sementara untuk setiap menu.
 
-## Expanding the ESLint configuration
+Formulir transaksi, kalkulasi, database lokal, pencarian riwayat,
+statistik, backup/restore, dan dukungan PWA/offline belum diimplementasikan.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Teknologi
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+React, TypeScript, Vite, Tailwind CSS, React Router, dan Lucide React.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Menjalankan proyek
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Gunakan Node.js yang kompatibel dengan Vite. Pengembangan awal
+menggunakan Node.js v24.16.0 dan npm 11.13.0.
 
+```powershell
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Buka alamat lokal yang ditampilkan terminal.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Pemeriksaan
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm run lint
+npm run build
 ```
+
+Untuk melihat hasil production build secara lokal:
+
+```powershell
+npm run preview
+```
+
+## Pengujian Tahap 2
+
+- ESLint, TypeScript, dan production build berhasil.
+- Navigasi seluruh halaman berhasil.
+- Refresh pada halaman Riwayat berhasil.
+- Tombol Back browser berhasil.
+- Tampilan diperiksa pada simulasi viewport 428 × 926 di Chrome.
+
+Pengujian langsung di Safari iPhone belum dilakukan.
