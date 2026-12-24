@@ -10,7 +10,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tahap 3: antarmuka kasir selesai.
 - Tahap 4: business logic dan validasi transaksi selesai.
 - Tahap 5: penyimpanan transaksi lokal selesai.
-- Tahap berikutnya: riwayat transaksi, pencarian, edit, dan pembatalan.
+- Tahap 6: riwayat, pencarian, filter, edit, dan pembatalan transaksi selesai.
+- Tahap berikutnya: ringkasan harian dan statistik.
 
 ## Sudah tersedia
 
@@ -31,11 +32,26 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Penguncian formulir selama penyimpanan untuk mencegah submit ganda.
 - Input dikosongkan setelah penyimpanan berhasil.
 - Input dipertahankan jika penyimpanan gagal dan dapat dicoba kembali.
+- Riwayat transaksi yang diperbarui otomatis saat data berubah.
+- Urutan transaksi terbaru berdasarkan waktu pencatatan awal.
+- Kartu transaksi dengan nominal, nama, status, dan detail pencatatan.
+- Tampilan tanggal dan jam mengikuti zona waktu perangkat.
+- Pencarian nama, ID transaksi, dan catatan berdasarkan potongan teks.
+- Pencarian nominal pembayaran, kembalian, dan harga asli secara tepat.
+- Filter periode, tanggal, jam, nama, dan status transaksi.
+- Filter diterapkan setelah menekan Terapkan.
+- Edit nominal, nama, dan catatan dengan perhitungan ulang harga asli.
+- Edit mempertahankan ID dan waktu pencatatan awal.
+- Pembatalan dengan konfirmasi tanpa menghapus record.
+- Transaksi yang dibatalkan tetap tersedia dan tidak dapat diedit.
+- Penguncian kontrol selama edit dan pembatalan diproses.
+- Kegagalan edit mempertahankan draft dan mengizinkan percobaan ulang.
 
-Halaman Riwayat, Statistik, dan Pengaturan masih berupa placeholder.
+Halaman Statistik dan Pengaturan masih berupa placeholder.
 
-Pencarian riwayat, statistik, backup/restore, dan dukungan
-PWA/offline belum diimplementasikan.
+Statistik, backup/restore, instalasi PWA, dan cache aplikasi untuk
+penggunaan offline belum diimplementasikan. Penyimpanan transaksi
+lokal menggunakan IndexedDB sudah tersedia.
 
 ## Teknologi
 
@@ -120,5 +136,34 @@ npm run preview
 - Persistensi diperiksa melalui production preview localhost:4173.
 - Record tetap tersedia setelah tab ditutup dan dibuka kembali.
 - Tampilan diperiksa pada simulasi viewport 428 × 926 di Chrome.
+
+
+## Pemeriksaan Tahap 6
+
+- Total 183 test berhasil pada 6 file pengujian:
+  - 70 test logika transaksi.
+  - 33 test pencarian transaksi.
+  - 32 test filter transaksi.
+  - 31 test repository database.
+  - 7 test alur formulir kasir.
+  - 10 test integrasi antarmuka edit dan pembatalan.
+- ESLint, TypeScript, dan production build berhasil.
+- Pencarian mencakup nama, ID, catatan, dan nominal transaksi.
+- Pencarian nominal menerima format seperti 300000 atau Rp300.000.
+- Pencarian digabungkan dengan filter menggunakan kondisi AND.
+- Filter tanggal mencakup seluruh tanggal akhir yang dipilih.
+- Jam awal termasuk dalam hasil, sedangkan jam akhir tidak termasuk.
+- Batas tanggal, jam, pergantian tahun, tahun kabisat, dan DST diuji.
+- Hasil edit tersimpan dan harga asli dihitung kembali.
+- ID serta waktu pencatatan awal tetap setelah edit.
+- Pembatalan mempertahankan record dan mencatat waktu pembatalan.
+- Pembatalan berulang mempertahankan waktu pembatalan pertama.
+- Edit pada transaksi yang dibatalkan ditolak.
+- Kegagalan penulisan dan rollback database diuji.
+- Edit dan pembatalan bersamaan tidak mengaktifkan kembali transaksi.
+- Pesan wajib isi pada form edit muncul setelah menekan Simpan perubahan.
+- Draft tetap tersedia ketika penyimpanan edit gagal.
+- Kontrol terkunci selama proses dan permintaan berulang diabaikan.
+- Riwayat mengikuti perubahan data dan filter yang sedang aktif.
 
 Pengujian langsung di Safari iPhone belum dilakukan.

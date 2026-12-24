@@ -19,7 +19,10 @@ interface SaveFeedback {
   message: string
 }
 
-export function useCashierForm(repository = transactionRepository) {
+export function useCashierForm(
+  repository: Pick<typeof transactionRepository, 'create'> =
+    transactionRepository,
+) {
   const [amountReceived, setAmountReceived] = useState<number | null>(null)
   const [changeGiven, setChangeGiven] = useState<number | null>(null)
   const [handedBy, setHandedBy] = useState<CashHandoverPerson | null>(null)

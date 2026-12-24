@@ -1,4 +1,4 @@
-import { ChartColumn, History, Settings } from 'lucide-react'
+import { ChartColumn, Settings } from 'lucide-react'
 import {
   HashRouter,
   Navigate,
@@ -8,6 +8,7 @@ import {
 import PagePlaceholder from './components/common/PagePlaceholder'
 import AppLayout from './components/layout/AppLayout'
 import CashierPage from './features/cashier/CashierPage'
+import TransactionHistoryPage from './features/transactions/TransactionHistoryPage'
 
 export default function App() {
   return (
@@ -16,16 +17,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<CashierPage />} />
 
-          <Route
-            path="riwayat"
-            element={
-              <PagePlaceholder
-                title="Riwayat"
-                description="Temukan dan periksa kembali transaksi yang dicatat."
-                icon={History}
-              />
-            }
-          />
+          <Route path="riwayat" element={<TransactionHistoryPage />} />
 
           <Route
             path="statistik"
