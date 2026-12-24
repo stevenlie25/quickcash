@@ -8,7 +8,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tahap 1: inisialisasi proyek selesai.
 - Tahap 2: fondasi antarmuka selesai.
 - Tahap 3: antarmuka kasir selesai.
-- Tahap berikutnya: business logic dan validasi transaksi.
+- Tahap 4: business logic dan validasi transaksi selesai.
+- Tahap berikutnya: database lokal menggunakan Dexie dan IndexedDB.
 
 ## Sudah tersedia
 
@@ -22,13 +23,15 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Pilihan delapan nama orang yang menyerahkan uang.
 - Perhitungan harga asli secara otomatis.
 - Reset input pembayaran dan reset seluruh formulir.
-- Tombol Simpan transaksi yang sementara dinonaktifkan.
+- Validasi nominal, pilihan nama, dan batas integer aman.
+- Pesan wajib isi muncul setelah menekan Simpan.
+- Tombol Simpan saat ini memeriksa isian tanpa menyimpan transaksi.
 
 Halaman Riwayat, Statistik, dan Pengaturan masih berupa placeholder.
 
-Validasi bisnis lengkap, database lokal, pencarian riwayat,
-statistik, backup/restore, dan dukungan PWA/offline belum
-diimplementasikan. Data input belum disimpan ke database.
+Database lokal, pencarian riwayat, statistik, backup/restore,
+dan dukungan PWA/offline belum diimplementasikan.
+Data input belum disimpan ke database.
 
 ## Teknologi
 
@@ -49,6 +52,7 @@ Buka alamat lokal yang ditampilkan terminal.
 ## Pemeriksaan
 
 ```powershell
+npm test
 npm run lint
 npm run build
 ```
@@ -67,7 +71,6 @@ npm run preview
 - Tombol Back browser berhasil.
 - Tampilan diperiksa pada simulasi viewport 428 × 926 di Chrome.
 
-Pengujian langsung di Safari iPhone belum dilakukan.
 
 ## Pemeriksaan Tahap 3
 
@@ -79,5 +82,18 @@ Pengujian langsung di Safari iPhone belum dilakukan.
   menampilkan harga asli Rp380.000.
 - Nama yang dipilih ditampilkan dengan penanda aktif.
 - Tombol Simpan transaksi masih nonaktif.
+
+
+## Pemeriksaan Tahap 4
+
+- 70 unit test kalkulasi, penambahan nominal, dan validasi berhasil.
+- ESLint, TypeScript, dan production build berhasil.
+- Logika formulir dipisahkan melalui useCashierForm.
+- Pesan wajib isi baru muncul setelah menekan Simpan.
+- Koreksi input menghapus pesan terkait tanpa memunculkan
+  pesan wajib isi berikutnya secara otomatis.
+- Reset mengosongkan formulir dan pesan kesalahan.
+- Input tidak valid dan penambahan yang melewati batas aman ditolak.
+- Tombol Simpan belum melakukan penyimpanan database.
 
 Pengujian langsung di Safari iPhone belum dilakukan.
