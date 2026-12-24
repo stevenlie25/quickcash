@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QuickCashDatabase } from '../../src/database/db'
 import {
   createTransactionRepository,
+  TransactionNotEditableError,
+  TransactionNotFoundError,
   TransactionValidationError,
 } from '../../src/database/repositories/transactionRepository'
 
@@ -175,5 +177,307 @@ describe('transactionRepository', () => {
 
     const saved = await repository.getById(transaction.id)
     expect(saved?.notes).toBe('Transaksi percobaan')
+  })
+
+  describe('update', () => {
+    it('menyimpan hasil edit dan mempertahankan ID serta waktu awal', async () => {
+      const clock = vi.spyOn(Date, 'now')
+      clock.mockReturnValue(1700000000000)
+
+      const original = await repository.create({
+        ...validInput,
+        notes: 'Catatan awal',
+      })
+
+      clock.mockReturnValue(1700000060000)
+
+      const updated = await repository.update(original.id, {
+        amountReceived: 500000,
+        changeGiven: 20000,
+        handedBy: 'Mama',
+        notes: '  Catatan baru  ',
+      })
+
+      expect(updated).toEqual({
+        ...original,
+        amountReceived: 500000,
+        changeGiven: 20000,
+        transactionAmount: 480000,
+        handedBy: 'Mama',
+        notes: 'Catatan baru',
+        updatedAt: 1700000060000,
+      })
+
+      expect(await repository.getById(original.id)).toEqual(updated)
+      expect(await database.transactions.count()).toBe(1)
+    })
+
+    it('mempertahankan catatan lama jika catatan tidak dikirim', async () => {
+      const original = await repository.create({
+        ...validInput,
+        notes: 'Catatan tetap',
+      })
+
+      const updated = await repository.update(original.id, {
+        ...validInput,
+        handedBy: 'Risna',
+      })
+
+      expect(updated.notes).toBe('Catatan tetap')
+      expect(updated.handedBy).toBe('Risna')
+      expect(await repository.getById(original.id)).toEqual(updated)
+    })
+
+    it.each([
+      { label: 'null', notes: null },
+      { label: 'teks kosong', notes: '' },
+      { label: 'hanya spasi', notes: '   ' },
+    ])('menghapus catatan ketika diisi $label', async ({ notes }) => {
+      const original = await repository.create({
+        ...validInput,
+        notes: 'Catatan awal',
+      })
+
+      const updated = await repository.update(original.id, {
+        ...validInput,
+        notes,
+      })
+
+      expect(updated.notes).toBeNull()
+      expect(await repository.getById(original.id)).toEqual(updated)
+    })
+
+    it.each([
+      {
+        label: 'pembayaran nol',
+        patch: { amountReceived: 0 },
+        expectedError: TransactionValidationError,
+      },
+      {
+        label: 'kembalian sama dengan pembayaran',
+        patch: { changeGiven: 300000 },
+        expectedError: TransactionValidationError,
+      },
+      {
+        label: 'nama kosong',
+        patch: { handedBy: null },
+        expectedError: TransactionValidationError,
+      },
+      {
+        label: 'catatan selain teks',
+        patch: { notes: 123 },
+        expectedError: Error,
+      },
+    ])(
+      'menolak edit dengan $label dan mempertahankan record',
+      async ({ patch, expectedError }) => {
+        const original = await repository.create({
+          ...validInput,
+          notes: 'Jangan berubah',
+        })
+
+        await expect(
+          repository.update(original.id, {
+            ...validInput,
+            ...patch,
+          }),
+        ).rejects.toBeInstanceOf(expectedError)
+
+        expect(await repository.getById(original.id)).toEqual(original)
+        expect(await database.transactions.count()).toBe(1)
+      },
+    )
+
+    it('menolak edit transaksi yang sudah dibatalkan', async () => {
+      const original = await repository.create(validInput)
+      const cancelled = await repository.cancel(original.id)
+
+      await expect(
+        repository.update(original.id, {
+          amountReceived: 500000,
+          changeGiven: 0,
+          handedBy: 'Mama',
+        }),
+      ).rejects.toBeInstanceOf(TransactionNotEditableError)
+
+      expect(await repository.getById(original.id)).toEqual(cancelled)
+    })
+  })
+
+  describe('cancel', () => {
+    it('menandai pembatalan tanpa menghapus isi transaksi', async () => {
+      const clock = vi.spyOn(Date, 'now')
+      clock.mockReturnValue(1700000000000)
+
+      const original = await repository.create({
+        ...validInput,
+        notes: 'Tetap tersimpan',
+      })
+
+      clock.mockReturnValue(1700000060000)
+
+      const cancelled = await repository.cancel(original.id)
+
+      expect(cancelled).toEqual({
+        ...original,
+        status: 'cancelled',
+        cancelledAt: 1700000060000,
+        updatedAt: 1700000060000,
+      })
+
+      expect(await repository.getById(original.id)).toEqual(cancelled)
+      expect(await repository.getAll()).toEqual([cancelled])
+      expect(await database.transactions.count()).toBe(1)
+    })
+
+    it('mempertahankan waktu pembatalan pertama saat dibatalkan lagi', async () => {
+      const clock = vi.spyOn(Date, 'now')
+      clock.mockReturnValue(1700000000000)
+
+      const original = await repository.create(validInput)
+
+      clock.mockReturnValue(1700000060000)
+      const firstCancellation = await repository.cancel(original.id)
+
+      clock.mockReturnValue(1700000120000)
+      const secondCancellation = await repository.cancel(original.id)
+
+      expect(secondCancellation).toEqual(firstCancellation)
+      expect(await repository.getById(original.id)).toEqual(
+        firstCancellation,
+      )
+      expect(await database.transactions.count()).toBe(1)
+    })
+  })
+
+  describe('keamanan perubahan data', () => {
+    it.each(['update', 'cancel'] as const)(
+      'menolak %s untuk ID yang tidak ditemukan',
+      async (operation) => {
+        const original = await repository.create(validInput)
+
+        const result =
+          operation === 'update'
+            ? repository.update('id-tidak-ada', validInput)
+            : repository.cancel('id-tidak-ada')
+
+        await expect(result).rejects.toBeInstanceOf(
+          TransactionNotFoundError,
+        )
+
+        expect(await repository.getAll()).toEqual([original])
+      },
+    )
+
+    it.each(['update', 'cancel'] as const)(
+      'mempertahankan record ketika penulisan %s gagal',
+      async (operation) => {
+        const original = await repository.create(validInput)
+        const storageError = new Error('Simulasi gagal menulis')
+
+        vi.spyOn(database.transactions, 'put')
+          .mockRejectedValueOnce(storageError)
+
+        const result =
+          operation === 'update'
+            ? repository.update(original.id, {
+                amountReceived: 500000,
+                changeGiven: 0,
+                handedBy: 'Mama',
+              })
+            : repository.cancel(original.id)
+
+        await expect(result).rejects.toBe(storageError)
+
+        expect(await repository.getById(original.id)).toEqual(original)
+        expect(await database.transactions.count()).toBe(1)
+      },
+    )
+
+    it.each(['update', 'cancel'] as const)(
+      'melakukan rollback %s jika transaksi database dibatalkan',
+      async (operation) => {
+        const original = await repository.create(validInput)
+        const abortError = new Error('Simulasi pembatalan transaksi DB')
+
+        const result = database.transaction(
+          'rw',
+          database.transactions,
+          async () => {
+            if (operation === 'update') {
+              await repository.update(original.id, {
+                amountReceived: 500000,
+                changeGiven: 0,
+                handedBy: 'Mama',
+              })
+            } else {
+              await repository.cancel(original.id)
+            }
+
+            // Pastikan ada perubahan sebelum transaksi dibatalkan.
+            const changed = await database.transactions.get(original.id)
+            expect(changed).not.toEqual(original)
+
+            throw abortError
+          },
+        )
+
+        await expect(result).rejects.toBe(abortError)
+
+        expect(await repository.getById(original.id)).toEqual(original)
+        expect(await database.transactions.count()).toBe(1)
+      },
+    )
+
+    it('tetap dibatalkan saat edit dan pembatalan berjalan bersamaan', async () => {
+      const original = await repository.create(validInput)
+
+      const [editResult, cancelResult] = await Promise.allSettled([
+        repository.update(original.id, {
+          amountReceived: 500000,
+          changeGiven: 20000,
+          handedBy: 'Mama',
+        }),
+        repository.cancel(original.id),
+      ])
+
+      expect(cancelResult.status).toBe('fulfilled')
+
+      if (editResult.status === 'rejected') {
+        expect(editResult.reason).toBeInstanceOf(
+          TransactionNotEditableError,
+        )
+      }
+
+      const saved = await repository.getById(original.id)
+
+      expect(saved).toMatchObject({
+        id: original.id,
+        createdAt: original.createdAt,
+        status: 'cancelled',
+        ...(editResult.status === 'fulfilled'
+          ? {
+              amountReceived: 500000,
+              changeGiven: 20000,
+              transactionAmount: 480000,
+              handedBy: 'Mama',
+            }
+          : {
+              amountReceived: original.amountReceived,
+              changeGiven: original.changeGiven,
+              transactionAmount: original.transactionAmount,
+              handedBy: original.handedBy,
+            }),
+      })
+
+      expect(saved?.cancelledAt).toEqual(expect.any(Number))
+      expect(saved?.updatedAt).toBe(saved?.cancelledAt)
+
+      if (cancelResult.status === 'fulfilled') {
+        expect(saved).toEqual(cancelResult.value)
+      }
+
+      expect(await database.transactions.count()).toBe(1)
+    })
   })
 })

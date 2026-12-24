@@ -7,17 +7,19 @@ interface HandoverPersonSelectorProps {
   value: CashHandoverPerson | null
   onValueChange: (value: CashHandoverPerson) => void
   error?: string
+  errorId?: string
 }
 
 export default function HandoverPersonSelector({
   value,
   onValueChange,
   error,
+  errorId = 'handover-person-error',
 }: HandoverPersonSelectorProps) {
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-5">
       <fieldset
-        aria-describedby={error ? 'handover-person-error' : undefined}
+        aria-describedby={error ? errorId : undefined}
       >
         <legend className="mb-3 text-sm font-semibold text-slate-700">
           Yang menyerahkan uang
@@ -43,7 +45,7 @@ export default function HandoverPersonSelector({
 
         {error && (
           <p
-            id="handover-person-error"
+            id={errorId}
             role="alert"
             className="mt-3 text-sm text-red-600"
           >
