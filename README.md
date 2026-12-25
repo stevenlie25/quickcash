@@ -16,7 +16,8 @@ selama magang **25 Desember 2026 sampai 5 Februari 2027**, sebanyak 43 tanggal k
 Batas ini mengatur Riwayat dan Statistik, bukan retensi atau penghapusan data.
 Catatan di luar periode tetap tersimpan; Kasir tetap dapat dipakai setelah magang.
 Tidak ada penghapusan otomatis setelah 30 hari atau saat berganti bulan.
-Backup/restore sederhana sudah tersedia. Prioritas berikutnya adalah PWA offline dan pemasangan iPhone.
+Backup/restore dan PWA offline sudah tersedia. Tahap berikutnya adalah hosting HTTPS
+dan pemeriksaan pemasangan pada iPhone fisik.
 
 ## Status pengembangan
 
@@ -29,7 +30,8 @@ Backup/restore sederhana sudah tersedia. Prioritas berikutnya adalah PWA offline
 - Tahap 7: ringkasan harian selesai.
 - Tahap 8: statistik dan grafik harian khusus masa magang selesai.
 - Tahap 9: backup dan restore JSON sederhana selesai.
-- Tahap berikutnya: PWA offline dan persiapan pemasangan iPhone.
+- Tahap 10: manifest, ikon, cache offline, dan pembaruan PWA selesai.
+- Tahap berikutnya: deployment HTTPS dan pengujian Safari/iPhone fisik.
 
 ## Sudah tersedia
 
@@ -92,14 +94,24 @@ Backup/restore sederhana sudah tersedia. Prioritas berikutnya adalah PWA offline
 - Restore berjalan atomik dan meminta konfirmasi ulang bila ringkasan data berubah.
 - Backup versi 1 dapat dimigrasikan tanpa menebak nama yang belum dicatat.
 
-Ekspor laporan CSV/Excel, instalasi PWA, dan cache aplikasi untuk
-penggunaan offline belum diimplementasikan. Penyimpanan transaksi
-lokal menggunakan IndexedDB sudah tersedia.
+- Manifest standalone, favicon, ikon 192/512, maskable, dan Apple touch icon.
+- Cache seluruh halaman dan aset lokal, termasuk halaman yang dimuat terpisah.
+- Status siap offline serta petunjuk pemasangan Safari melalui Pengaturan.
+- Pembaruan versi atas pilihan pengguna, tanpa reload otomatis pada tab lain.
+- Tombol pembaruan dikunci saat input, edit, pembatalan, atau pratinjau restore belum selesai.
+- Cache aplikasi dipisahkan dari IndexedDB; pembaruan tidak menghapus transaksi.
+
+Ekspor laporan CSV/Excel belum diimplementasikan. Pemasangan PWA memerlukan alamat
+HTTPS; aplikasi belum dipublikasikan ke hosting melalui tahap ini.
 
 ## Teknologi
 
 React, TypeScript, Vite, Tailwind CSS, React Router,
 Lucide React, Dexie, dan IndexedDB.
+
+PWA menggunakan API service worker dan CacheStorage bawaan browser, tanpa
+dependensi tambahan. Plugin build lokal di `build/pwa.ts` menghasilkan manifest,
+daftar cache lengkap, dan versi yang sama untuk aplikasi serta service worker.
 
 Grafik menggunakan SVG tanpa dependensi grafik tambahan. Halaman Statistik
 dimuat terpisah saat dibuka agar kode grafik tidak membebani halaman awal.
@@ -132,6 +144,59 @@ Untuk melihat hasil production build secara lokal:
 ```powershell
 npm run preview
 ```
+
+## PWA dan penggunaan offline
+
+Service worker hanya aktif pada production build. `npm run dev` menampilkan mode
+pengembangan dan tidak memasang cache PWA agar perubahan source tidak tertahan cache.
+
+1. Jalankan `npm run build`, lalu `npm run preview`.
+2. Buka alamat localhost yang ditampilkan terminal saat internet tersedia.
+3. Tunggu pemberitahuan **QuickCash siap digunakan offline**, atau periksa status di Pengaturan.
+4. Matikan jaringan melalui DevTools, muat ulang, lalu coba Kasir, Riwayat, Statistik, dan Pengaturan.
+5. Simpan transaksi percobaan dan buka ulang untuk memeriksa persistensi.
+
+Cache mencakup shell HTML, JavaScript, CSS, ikon, manifest, dan seluruh chunk halaman.
+Tidak ada aset wajib dari CDN. Setelah persiapan selesai, simpan/edit/pembatalan,
+pencarian, filter, statistik, serta backup/restore berjalan lokal tanpa internet.
+Pembukaan pertama tetap membutuhkan jaringan. Cache yang terhapus sebagian akan
+dicoba dipulihkan saat aplikasi kembali aktif/online, tanpa memuat ulang formulir.
+
+Saat versi baru tersedia, pilih **Perbarui sekarang** atau **Nanti**. Pilihan Nanti
+dapat dilanjutkan lewat Pengaturan. Pembaruan ditunda selama ada input Kasir,
+formulir edit/pembatalan terbuka, proses penyimpanan, atau pratinjau restore.
+Selesaikan atau reset input terlebih dahulu. Tab lain tetap berjalan dan tidak
+dipaksa reload; cache versi lama dipertahankan untuk chunk yang masih dibutuhkan.
+Pembersihan cache hanya menyentuh cache milik QuickCash, tidak menghapus IndexedDB.
+
+### Pengujian browser otomatis
+
+```powershell
+npm run test:pwa
+```
+
+Memerlukan Chrome atau Edge lokal. Jika lokasi browser berbeda, isi
+`QUICKCASH_BROWSER` dengan path executable. Skrip tidak mengunduh browser,
+tidak menggunakan profil pribadi, dan hanya menyimpan data sintetis dalam profil
+percobaan di `node_modules/.tmp/quickcash-pwa-check-*` (diabaikan Git).
+Skrip membangun dua versi production dengan base `/quickcash/`, lalu memeriksa
+offline, unduhan/restore JSON, pembaruan, dan persistensi database lewat browser headless.
+
+### Persiapan iPhone dan hosting
+
+- Hosting harus HTTPS. Localhost di komputer dapat digunakan untuk pengujian;
+  alamat HTTP jaringan lokal komputer belum memenuhi syarat service worker pada iPhone.
+- Gunakan base sesuai alamat hosting. Untuk subfolder, misalnya jalankan
+  `npm run build -- --base=/quickcash/`; scope, start URL, ikon, dan cache mengikuti base tersebut.
+- Sajikan `sw.js`, `index.html`, dan manifest dengan kebijakan revalidasi (`Cache-Control: no-cache`).
+  Aset bernama hash di `assets/` dapat memakai cache immutable. Berkas JavaScript harus memakai MIME JavaScript.
+- Di Safari iPhone, buka alamat HTTPS, pilih **Bagikan → Tambahkan ke Layar Utama**.
+  Buka aplikasi dari ikon dan pastikan status siap offline, kemudian uji mode pesawat.
+- Gunakan backup/restore untuk memindahkan catatan dari localhost ke alamat hosting.
+  Alamat, port, browser, atau konteks pemasangan yang berbeda dapat memiliki penyimpanan terpisah.
+- Simpan backup JSON di Files secara berkala. Cache offline tidak menggantikan backup transaksi.
+
+Ikon PNG dapat dibuat ulang secara lokal melalui `npm run icons`.
 
 ## Backup dan restore sederhana
 
@@ -332,3 +397,20 @@ Gunakan backup/restore untuk memindahkan catatan, termasuk antara development da
 
 Pengujian unduhan otomatis menggunakan Blob dan link browser yang disimulasikan.
 Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan.
+
+## Pemeriksaan Tahap 10
+
+- Total 448 test berhasil pada 18 file pengujian (38 test baru).
+- ESLint, TypeScript, production build, dan pemeriksaan whitespace Git berhasil.
+- Manifest root/subpath, dimensi PNG, instalasi cache, rollback instalasi gagal,
+  navigasi offline, status kesiapan, dan pemulihan cache yang hilang diuji.
+- Aktivasi menunggu pengguna; timeout atau pembaruan tab lain tidak memaksa reload.
+- Penguncian input Kasir, edit/pembatalan, pratinjau restore, StrictMode,
+  tombol pembaruan, dan pilihan Nanti diperiksa.
+- Pengujian Chrome production dengan profil terisolasi dan viewport 428 x 926 berhasil:
+  pembukaan ulang offline, semua route termasuk chunk yang belum pernah dibuka,
+  simpan/edit/pembatalan, unduhan JSON nyata, dan merge restore saat offline.
+- Dua versi build diuji: input mengunci pembaruan, isi IndexedDB sama sebelum/sesudah
+  pembaruan, tab lama mempertahankan input dan akses lazy route, versi baru dapat dimuat ulang offline.
+- Tidak ada perubahan schema database, penghapusan transaksi, atau dependensi npm tambahan.
+- Deployment HTTPS serta pemasangan dan pengujian Safari pada iPhone fisik belum dilakukan.

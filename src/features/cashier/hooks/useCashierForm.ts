@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useUpdateBlocker } from '../../../pwa/updateBlockers'
 import {
   transactionRepository,
   TransactionValidationError,
@@ -32,6 +33,7 @@ export function useCashierForm(
   const [saveFeedback, setSaveFeedback] = useState<SaveFeedback | null>(null)
 
   const submitLock = useRef(false)
+  useUpdateBlocker(amountReceived !== null || changeGiven !== null || handedBy !== null || isSaving)
 
   const errors: TransactionErrors = {
     amountReceived:

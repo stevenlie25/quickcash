@@ -1,5 +1,6 @@
 import { formatDateTime } from '../../utils/date'
 import { useBackupRestore } from './hooks/useBackupRestore'
+import { PwaSettings } from '../../pwa/PwaSettings'
 
 const buttonClass = 'min-h-11 rounded-xl px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-60'
 
@@ -16,6 +17,7 @@ export default function SettingsPage() {
       <p className="mt-2 text-sm leading-6 text-slate-500">
         Simpan cadangan catatan dan pulihkan dari file QuickCash.
       </p>
+      <PwaSettings />
 
       <section aria-labelledby="backup-title" className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
         <h2 id="backup-title" className="text-lg font-semibold text-slate-900">Backup JSON</h2>

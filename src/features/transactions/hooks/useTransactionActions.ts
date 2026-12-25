@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useUpdateBlocker } from '../../../pwa/updateBlockers'
 import {
   transactionRepository,
   TransactionNotEditableError,
@@ -38,6 +39,7 @@ export function useTransactionActions(
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const savingLock = useRef(false)
+  useUpdateBlocker(mode !== null || isSaving)
 
   function startEdit() {
     if (savingLock.current || transaction.status === 'cancelled') return

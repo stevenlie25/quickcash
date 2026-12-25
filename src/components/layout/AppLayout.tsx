@@ -6,6 +6,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { PwaNotice } from '../../pwa/PwaNotice'
 
 const navigation = [
   { to: '/', label: 'Kasir', icon: Banknote },
@@ -57,6 +58,7 @@ export default function AppLayout() {
         id="main-content"
         className="px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))]"
       >
+        <PwaNotice />
         <Outlet />
       </main>
 

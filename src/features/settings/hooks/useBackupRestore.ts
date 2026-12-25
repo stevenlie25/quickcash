@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useUpdateBlocker } from '../../../pwa/updateBlockers'
 import {
   backupRepository, RestorePreviewChangedError, type RestoreSummary,
 } from '../../../database/repositories/backupRepository'
@@ -16,6 +17,7 @@ export function useBackupRestore(repository = backupRepository) {
   const [preview, setPreview] = useState<RestorePreview | null>(null)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const busyLock = useRef(false)
+  useUpdateBlocker(operation !== null || preview !== null)
 
   function failure(error: unknown, fallback: string) {
     setFeedback({ type: 'error', message: error instanceof BackupValidationError ? error.message : fallback })
