@@ -1,7 +1,18 @@
 # Publikasi QuickCash dan pemasangan iPhone
 
-Target: https://stevenlie25.github.io/quickcash/.
-Ini adalah alamat yang direncanakan; pastikan job deployment berhasil sebelum menggunakannya.
+Alamat aplikasi: https://stevenlie25.github.io/quickcash/.
+
+## Status terverifikasi — 25 Desember 2026
+
+- PR #10 telah di-merge ke main dan GitHub Pages telah diaktifkan melalui GitHub Actions.
+- Job **Test, lint and build** dan **Publish GitHub Pages** berhasil.
+- Hasil CI: 448 test lulus pada 18 file pengujian.
+- Pengguna mengonfirmasi aplikasi berjalan sesuai pada iPhone fisik, termasuk tanpa internet.
+- Proyek lokal telah disinkronkan ke main setelah merge dengan working tree bersih.
+
+Langkah di bawah tetap menjadi panduan deployment berikutnya dan pemeriksaan ulang.
+Konfirmasi iPhone berasal dari pengujian manual pengguna; rincian hasil setiap
+butir checklist tidak dicatat terpisah.
 
 ## 1. Pemeriksaan lokal
 
@@ -108,5 +119,6 @@ publikasi tidak memaksa tab pengguna memuat ulang dan tidak menghapus IndexedDB.
 - [Vite: GitHub Pages](https://vite.dev/guide/static-deploy#github-pages)
 - [GitHub: publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-Konfigurasi dan pengujian lokal telah disiapkan. Aktivasi Pages, eksekusi workflow
-di GitHub, URL HTTPS aktif, dan pengujian iPhone perlu dikonfirmasi setelah publikasi.
+Publikasi HTTPS, workflow GitHub, serta penggunaan iPhone fisik secara offline telah
+berhasil dikonfirmasi. Setelah perubahan aplikasi berikutnya, ulangi pemeriksaan
+yang relevan dan tetap simpan backup transaksi nyata secara berkala.

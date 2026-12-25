@@ -16,8 +16,9 @@ selama magang **25 Desember 2026 sampai 5 Februari 2027**, sebanyak 43 tanggal k
 Batas ini mengatur Riwayat dan Statistik, bukan retensi atau penghapusan data.
 Catatan di luar periode tetap tersimpan; Kasir tetap dapat dipakai setelah magang.
 Tidak ada penghapusan otomatis setelah 30 hari atau saat berganti bulan.
-Backup/restore dan PWA offline sudah tersedia. Konfigurasi GitHub Pages serta
-pengujian lokal siap; publikasi HTTPS dan pemeriksaan pada iPhone fisik masih menunggu.
+Backup/restore dan PWA offline sudah tersedia. Aplikasi telah dipublikasikan melalui
+HTTPS di GitHub Pages. Pada 25 Desember 2026, pengguna mengonfirmasi penggunaan
+pada iPhone fisik berjalan sesuai, termasuk tanpa koneksi internet.
 
 ## Status pengembangan
 
@@ -31,8 +32,8 @@ pengujian lokal siap; publikasi HTTPS dan pemeriksaan pada iPhone fisik masih me
 - Tahap 8: statistik dan grafik harian khusus masa magang selesai.
 - Tahap 9: backup dan restore JSON sederhana selesai.
 - Tahap 10: manifest, ikon, cache offline, dan pembaruan PWA selesai.
-- Tahap 11: konfigurasi deployment GitHub Pages dan pengujian lokal selesai.
-- Menunggu: aktivasi Pages, merge/publikasi, dan pengujian Safari/iPhone fisik.
+- Tahap 11: deployment HTTPS GitHub Pages dan pengujian pada iPhone fisik selesai.
+- Penggunaan offline pada iPhone fisik berhasil, dikonfirmasi pengguna pada 25 Desember 2026.
 
 ## Sudah tersedia
 
@@ -102,8 +103,8 @@ pengujian lokal siap; publikasi HTTPS dan pemeriksaan pada iPhone fisik masih me
 - Tombol pembaruan dikunci saat input, edit, pembatalan, atau pratinjau restore belum selesai.
 - Cache aplikasi dipisahkan dari IndexedDB; pembaruan tidak menghapus transaksi.
 
-Ekspor laporan CSV/Excel belum diimplementasikan. Pemasangan PWA memerlukan alamat
-HTTPS; aplikasi belum dipublikasikan ke hosting melalui tahap ini.
+Ekspor laporan CSV/Excel belum diimplementasikan. Aplikasi sudah dipublikasikan
+melalui HTTPS dan berhasil digunakan sebagai PWA pada iPhone fisik, termasuk offline.
 
 ## Teknologi
 
@@ -148,8 +149,8 @@ npm run preview
 
 ## Deployment GitHub Pages
 
-Target setelah publikasi berhasil: **https://stevenlie25.github.io/quickcash/**.
-Alamat ini belum dinyatakan aktif sebelum workflow deployment berhasil.
+Alamat aplikasi: **https://stevenlie25.github.io/quickcash/**.
+Publikasi berhasil melalui workflow GitHub Actions setelah merge PR #10.
 
 ```powershell
 npm run build:pages
@@ -425,7 +426,9 @@ Gunakan backup/restore untuk memindahkan catatan, termasuk antara development da
 - Tidak ada dependensi baru atau perubahan schema database.
 
 Pengujian unduhan otomatis menggunakan Blob dan link browser yang disimulasikan.
-Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan.
+Pada akhir Tahap 9, pengujian langsung penyimpanan file dan restore di Safari iPhone
+belum dilakukan. Konfirmasi penggunaan iPhone pada Tahap 11 mencakup penggunaan
+aplikasi dan offline secara umum; rincian pengujian backup/restore fisik tidak dicatat terpisah.
 
 ## Pemeriksaan Tahap 10
 
@@ -442,7 +445,8 @@ Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan
 - Dua versi build diuji: input mengunci pembaruan, isi IndexedDB sama sebelum/sesudah
   pembaruan, tab lama mempertahankan input dan akses lazy route, versi baru dapat dimuat ulang offline.
 - Tidak ada perubahan schema database, penghapusan transaksi, atau dependensi npm tambahan.
-- Deployment HTTPS serta pemasangan dan pengujian Safari pada iPhone fisik belum dilakukan.
+- Pada akhir Tahap 10, deployment HTTPS dan pengujian iPhone fisik belum dilakukan;
+  keduanya diselesaikan pada Tahap 11.
 
 ## Pemeriksaan Tahap 11
 
@@ -456,5 +460,9 @@ Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan
 - Workflow menggunakan Node.js 24 serta Actions yang dipin ke commit dari contoh resmi Vite.
 - PR mendapat validasi tanpa publikasi; job deployment bergantung pada build main yang berhasil.
 - Hanya `dist` yang dipublikasikan. Tidak ada dependensi tambahan atau perubahan database.
-- Workflow belum dijalankan pada GitHub; pengaturan Pages, publikasi HTTPS,
-  serta pemasangan dan pengujian pada iPhone fisik masih perlu diselesaikan.
+- PR #10 sudah di-merge; workflow pada main berhasil menjalankan job
+  Test, lint and build serta Publish GitHub Pages, dengan 448 test lulus pada 18 file.
+- Aplikasi tersedia melalui HTTPS di https://stevenlie25.github.io/quickcash/.
+- Pengguna mengonfirmasi penggunaan pada iPhone fisik berjalan sesuai,
+  termasuk tanpa internet, pada 25 Desember 2026.
+- Main sudah tersinkron dengan origin/main dan working tree bersih setelah merge Tahap 11.
