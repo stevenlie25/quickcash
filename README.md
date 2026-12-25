@@ -11,7 +11,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tahap 4: business logic dan validasi transaksi selesai.
 - Tahap 5: penyimpanan transaksi lokal selesai.
 - Tahap 6: riwayat, pencarian, filter, edit, dan pembatalan transaksi selesai.
-- Tahap berikutnya: ringkasan harian dan statistik.
+- Tahap 7: ringkasan harian selesai.
+- Tahap berikutnya: statistik dan grafik.
 
 ## Sudah tersedia
 
@@ -46,6 +47,13 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Transaksi yang dibatalkan tetap tersedia dan tidak dapat diedit.
 - Penguncian kontrol selama edit dan pembatalan diproses.
 - Kegagalan edit mempertahankan draft dan mengizinkan percobaan ulang.
+- Ringkasan hari ini di halaman Kasir: penjualan tercatat, jumlah transaksi,
+  total pembayaran, dan total kembalian.
+- Ringkasan hanya menghitung transaksi selesai pada tanggal lokal perangkat.
+- Total diperbarui otomatis setelah simpan, edit, dan pembatalan transaksi.
+- Tanggal ringkasan berganti otomatis saat tengah malam atau aplikasi kembali aktif.
+- Loading dan kegagalan baca dibedakan dari total nol; tersedia tombol coba lagi.
+- Total di luar batas integer aman ditolak agar nominal tidak dibulatkan diam-diam.
 
 Halaman Statistik dan Pengaturan masih berupa placeholder.
 
@@ -165,5 +173,24 @@ npm run preview
 - Draft tetap tersedia ketika penyimpanan edit gagal.
 - Kontrol terkunci selama proses dan permintaan berulang diabaikan.
 - Riwayat mengikuti perubahan data dan filter yang sedang aktif.
+
+## Pemeriksaan Tahap 7
+
+- Total 246 test berhasil pada 9 file pengujian.
+- 39 test baru untuk kalkulasi ringkasan dan batas tanggal lokal.
+- 6 test baru untuk pergantian hari, perubahan zona waktu, dan pembersihan timer.
+- 10 test integrasi baru untuk ringkasan, formulir Kasir, dan live query database.
+- 8 test query rentang tanggal ditambahkan; total test repository menjadi 39.
+- ESLint, TypeScript, dan production build berhasil.
+- Ringkasan menggunakan createdAt, bukan waktu edit terakhir.
+- Transaksi batal dan transaksi dari hari lain tidak ikut dihitung.
+- Batas awal hari inklusif dan awal hari berikutnya eksklusif.
+- Hari DST dengan panjang 23 atau 25 jam tetap menggunakan batas kalender lokal.
+- Pembaruan otomatis mengikuti simpan, edit, dan pembatalan tanpa reload.
+- Tengah malam, kembali dari background, dan perubahan jam/zona waktu diuji.
+- Total hari sebelumnya tidak ditampilkan saat menunggu query hari baru.
+- Kegagalan baca dan total di luar batas aman tidak ditampilkan sebagai nol.
+- Query menggunakan index createdAt tanpa perubahan schema database.
+- Pengujian otomatis memakai database percobaan, bukan data browser pengguna.
 
 Pengujian langsung di Safari iPhone belum dilakukan.

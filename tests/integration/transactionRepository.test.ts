@@ -179,6 +179,45 @@ describe('transactionRepository', () => {
     expect(saved?.notes).toBe('Transaksi percobaan')
   })
 
+  describe('getByDateRange', () => {
+    it('mengambil awal inklusif dan akhir eksklusif dari index createdAt', async () => {
+      const clock = vi.spyOn(Date, 'now')
+      clock.mockReturnValue(999)
+      await repository.create(validInput)
+      clock.mockReturnValue(1000)
+      const first = await repository.create(validInput)
+      clock.mockReturnValue(1999)
+      const last = await repository.create(validInput)
+      clock.mockReturnValue(2000)
+      await repository.create(validInput)
+
+      expect(await repository.getByDateRange(1000, 2000))
+        .toEqual([first, last])
+    })
+
+    it('mengembalikan daftar kosong bila tidak ada transaksi pada rentang', async () => {
+      expect(await repository.getByDateRange(1000, 2000)).toEqual([])
+    })
+
+    it('mengembalikan semua status agar perhitungan dapat mengecualikan pembatalan', async () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1000)
+      const original = await repository.create(validInput)
+      const cancelled = await repository.cancel(original.id)
+      expect(await repository.getByDateRange(1000, 2000)).toEqual([cancelled])
+    })
+
+    it.each([
+      [1000, 1000],
+      [2000, 1000],
+      [Number.NaN, 2000],
+      [1000, Number.POSITIVE_INFINITY],
+      [1000.5, 2000],
+    ])('menolak rentang tidak valid %s sampai %s', async (start, end) => {
+      await expect(repository.getByDateRange(start, end)).rejects.toBeInstanceOf(RangeError)
+      expect(await database.transactions.count()).toBe(0)
+    })
+  })
+
   describe('update', () => {
     it('menyimpan hasil edit dan mempertahankan ID serta waktu awal', async () => {
       const clock = vi.spyOn(Date, 'now')
