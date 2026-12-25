@@ -16,7 +16,7 @@ selama magang **25 Desember 2026 sampai 5 Februari 2027**, sebanyak 43 tanggal k
 Batas ini mengatur Riwayat dan Statistik, bukan retensi atau penghapusan data.
 Catatan di luar periode tetap tersimpan; Kasir tetap dapat dipakai setelah magang.
 Tidak ada penghapusan otomatis setelah 30 hari atau saat berganti bulan.
-Prioritas berikutnya adalah backup/restore sederhana, PWA offline, dan pemasangan iPhone.
+Backup/restore sederhana sudah tersedia. Prioritas berikutnya adalah PWA offline dan pemasangan iPhone.
 
 ## Status pengembangan
 
@@ -28,7 +28,8 @@ Prioritas berikutnya adalah backup/restore sederhana, PWA offline, dan pemasanga
 - Tahap 6: riwayat, pencarian, filter, edit, dan pembatalan transaksi selesai.
 - Tahap 7: ringkasan harian selesai.
 - Tahap 8: statistik dan grafik harian khusus masa magang selesai.
-- Tahap berikutnya: ekspor laporan, backup, dan restore.
+- Tahap 9: backup dan restore JSON sederhana selesai.
+- Tahap berikutnya: PWA offline dan persiapan pemasangan iPhone.
 
 ## Sudah tersedia
 
@@ -84,9 +85,14 @@ Prioritas berikutnya adalah backup/restore sederhana, PWA offline, dan pemasanga
 - Statistik dan grafik diperbarui otomatis setelah simpan, edit, dan pembatalan.
 - Hasil periode lama disembunyikan selama menunggu data periode baru.
 
-Halaman Pengaturan masih berupa placeholder.
+- Pengaturan berisi unduhan backup JSON dan restore melalui file.
+- Backup mencakup seluruh transaksi, semua status, dan semua tanggal.
+- Restore menampilkan pratinjau dan memerlukan konfirmasi sebelum menulis data.
+- ID baru ditambahkan; duplikat serta konflik ID dilewati dengan mempertahankan data lokal.
+- Restore berjalan atomik dan meminta konfirmasi ulang bila ringkasan data berubah.
+- Backup versi 1 dapat dimigrasikan tanpa menebak nama yang belum dicatat.
 
-Ekspor laporan, backup/restore, instalasi PWA, dan cache aplikasi untuk
+Ekspor laporan CSV/Excel, instalasi PWA, dan cache aplikasi untuk
 penggunaan offline belum diimplementasikan. Penyimpanan transaksi
 lokal menggunakan IndexedDB sudah tersedia.
 
@@ -126,6 +132,50 @@ Untuk melihat hasil production build secara lokal:
 ```powershell
 npm run preview
 ```
+
+## Backup dan restore sederhana
+
+Buka ikon Pengaturan pada header aplikasi.
+
+### Membuat backup
+
+1. Tekan **Unduh backup JSON**.
+2. Simpan file bernama `QuickCash_Backup_YYYY-MM-DD.json` melalui browser.
+3. Pastikan file benar-benar tersedia di Unduhan atau Files sebelum menghapus data website.
+
+Backup mencakup semua transaksi yang tersimpan, termasuk pembatalan, nama legacy,
+catatan, timestamp asli, dan transaksi di luar periode magang. Filter Riwayat dan
+Statistik tidak membatasi isi backup. Unduhan tidak mengubah database.
+
+### Memulihkan backup
+
+1. Pilih file JSON melalui **Pilih file backup JSON**, maksimal 10 MB.
+2. Periksa tanggal backup, jumlah data baru, duplikat, konflik, dan catatan di luar masa magang.
+3. Tekan **Konfirmasi restore** untuk menambahkan transaksi baru, atau **Batal** untuk keluar.
+4. Periksa hasilnya di Riwayat dan Statistik pada periode yang sesuai.
+
+Memilih file hanya membaca dan memvalidasi isinya. Seluruh record harus valid
+sebelum ada penulisan. ID, nominal, nama, catatan, status, dan timestamp dipertahankan.
+Catatan di luar masa magang tetap dipulihkan meskipun tidak masuk laporan magang.
+
+Kebijakan restore adalah **merge tanpa menimpa**:
+
+- ID belum tersedia: ditambahkan.
+- ID dan seluruh field identik: duplikat dilewati.
+- ID sama tetapi isi berbeda: konflik dilewati; data perangkat dipertahankan.
+- Tidak ada ID baru: tombol konfirmasi tidak aktif.
+- Jika data terkait berubah setelah pratinjau, ringkasan diperbarui dan pengguna harus mengonfirmasi ulang.
+- Jika penulisan gagal, seluruh penambahan dalam transaksi dibatalkan dan data lama tetap utuh.
+
+Restore ini tidak mengembalikan isi versi lama untuk ID yang sudah ada dan tidak
+menyediakan mode replace atau penghapusan database. Backup dibuat dalam format
+versi 2; versi 1 yang belum memiliki nama dimigrasikan ke null (Belum dicatat).
+Nama null pada data legacy tetap dipertahankan ketika diekspor kembali.
+Pengaturan dan audit log belum menjadi tabel database; format menyediakan array kosong
+untuk keduanya dan menolak file dengan data bagian tersebut yang belum didukung.
+
+Data pada browser, profil, atau alamat aplikasi yang berbeda tidak tersinkron otomatis.
+Gunakan backup/restore untuk memindahkan catatan, termasuk antara development dan preview.
 
 ## Pengujian Tahap 2
 
@@ -259,4 +309,26 @@ npm run preview
 - Route Statistik aplikasi dan kontrol pemilihan nilai grafik diuji.
 - Periode magang ditetapkan di src/constants/internship.ts untuk dipakai bersama.
 
-Pengujian langsung di Safari iPhone belum dilakukan.
+## Pemeriksaan Tahap 9
+
+- Total 410 test berhasil pada 16 file pengujian.
+- 55 test validasi dan round-trip format backup.
+- 16 test repository untuk ekspor lengkap, merge, konflik, rollback, dan restore bersamaan.
+- 6 test pembacaan file serta pembuatan/pembersihan unduhan JSON.
+- 14 test integrasi Pengaturan, pratinjau, konfirmasi, retry, dan pembaruan ringkasan.
+- ESLint, TypeScript, dan production build berhasil.
+- Format, appName, versi, ukuran, ID duplikat, dan setiap field transaksi divalidasi.
+- Nominal serta harga asli harus konsisten; status dan timestamp juga diperiksa.
+- Backup mencakup transaksi selesai, dibatalkan, dan di luar periode magang.
+- Ekspor serta pratinjau tidak mengubah data lokal.
+- ID lokal tidak ditimpa, termasuk transaksi yang sudah dibatalkan.
+- Restore ulang file yang sama tidak menggandakan transaksi.
+- Gagal tulis atau transaksi yang dibatalkan melakukan rollback seluruh penambahan.
+- Perubahan data setelah pratinjau membutuhkan konfirmasi ulang sebelum penambahan berikutnya.
+- Kontrol dikunci selama proses; file rusak menggugurkan pratinjau sebelumnya.
+- ID, nominal, nama, catatan, status, dan waktu asli dipertahankan pada pemulihan.
+- Seluruh test menggunakan data sintetis dan database percobaan; tidak memakai catatan browser pengguna.
+- Tidak ada dependensi baru atau perubahan schema database.
+
+Pengujian unduhan otomatis menggunakan Blob dan link browser yang disimulasikan.
+Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan.
