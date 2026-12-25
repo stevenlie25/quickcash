@@ -1,4 +1,5 @@
-import { ChartColumn, Settings } from 'lucide-react'
+import { Settings } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import {
   HashRouter,
   Navigate,
@@ -9,6 +10,8 @@ import PagePlaceholder from './components/common/PagePlaceholder'
 import AppLayout from './components/layout/AppLayout'
 import CashierPage from './features/cashier/CashierPage'
 import TransactionHistoryPage from './features/transactions/TransactionHistoryPage'
+
+const StatisticsPage = lazy(() => import('./features/statistics/StatisticsPage'))
 
 export default function App() {
   return (
@@ -22,11 +25,9 @@ export default function App() {
           <Route
             path="statistik"
             element={
-              <PagePlaceholder
-                title="Statistik"
-                description="Lihat ringkasan dari transaksi yang Anda catat."
-                icon={ChartColumn}
-              />
+              <Suspense fallback={<p role="status">Memuat statistik...</p>}>
+                <StatisticsPage />
+              </Suspense>
             }
           />
 

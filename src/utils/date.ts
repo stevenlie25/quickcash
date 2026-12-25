@@ -7,6 +7,28 @@ export interface LocalDayBounds {
   end: number
 }
 
+export function localDate(year: number, month: number, day: number): Date {
+  const date = new Date(0)
+  date.setHours(0, 0, 0, 0)
+  date.setFullYear(year, month, day)
+  return date
+}
+
+export function parseLocalDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+
+  const year = Number(match[1])
+  const month = Number(match[2]) - 1
+  const day = Number(match[3])
+  const date = localDate(year, month, day)
+
+  return date.getFullYear() === year &&
+    date.getMonth() === month && date.getDate() === day
+    ? date
+    : null
+}
+
 export function getLocalDayBounds(date: Date): LocalDayBounds {
   if (Number.isNaN(date.getTime())) {
     throw new RangeError('Tanggal tidak valid.')

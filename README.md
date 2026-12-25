@@ -3,6 +3,21 @@
 Aplikasi pencatatan transaksi tunai sederhana untuk kasir toko tradisional.
 Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 
+## Cakupan penggunaan
+
+QuickCash diprioritaskan untuk membantu mengingat dan memeriksa transaksi harian
+selama magang **25 Desember 2026 sampai 5 Februari 2027**, sebanyak 43 tanggal kalender.
+
+- Desember 2026: 25-31 Desember.
+- Januari 2027: 1-31 Januari.
+- Februari 2027: 1-5 Februari.
+- Selama magang: seluruh periode tersebut.
+
+Batas ini mengatur Riwayat dan Statistik, bukan retensi atau penghapusan data.
+Catatan di luar periode tetap tersimpan; Kasir tetap dapat dipakai setelah magang.
+Tidak ada penghapusan otomatis setelah 30 hari atau saat berganti bulan.
+Prioritas berikutnya adalah backup/restore sederhana, PWA offline, dan pemasangan iPhone.
+
 ## Status pengembangan
 
 - Tahap 1: inisialisasi proyek selesai.
@@ -12,7 +27,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tahap 5: penyimpanan transaksi lokal selesai.
 - Tahap 6: riwayat, pencarian, filter, edit, dan pembatalan transaksi selesai.
 - Tahap 7: ringkasan harian selesai.
-- Tahap berikutnya: statistik dan grafik.
+- Tahap 8: statistik dan grafik harian khusus masa magang selesai.
+- Tahap berikutnya: ekspor laporan, backup, dan restore.
 
 ## Sudah tersedia
 
@@ -40,6 +56,8 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Pencarian nama, ID transaksi, dan catatan berdasarkan potongan teks.
 - Pencarian nominal pembayaran, kembalian, dan harga asli secara tepat.
 - Filter periode, tanggal, jam, nama, dan status transaksi.
+- Riwayat secara bawaan menampilkan hari ini; pilihan lainnya Kemarin,
+  Pilih tanggal dalam masa magang, dan Selama magang.
 - Filter diterapkan setelah menekan Terapkan.
 - Edit nominal, nama, dan catatan dengan perhitungan ulang harga asli.
 - Edit mempertahankan ID dan waktu pencatatan awal.
@@ -54,10 +72,21 @@ Target utama adalah iPhone, dengan pendekatan mobile-first dan offline-first.
 - Tanggal ringkasan berganti otomatis saat tengah malam atau aplikasi kembali aktif.
 - Loading dan kegagalan baca dibedakan dari total nol; tersedia tombol coba lagi.
 - Total di luar batas integer aman ditolak agar nominal tidak dibulatkan diam-diam.
+- Halaman Statistik dengan empat indikator: penjualan tercatat, jumlah transaksi,
+  total pembayaran, dan total kembalian.
+- Pilihan Desember 2026, Januari 2027, Februari 2027, dan Selama magang.
+- Pilihan awal mengikuti bulan magang saat ini; setelah magang memakai Selama magang.
+- Grafik batang SVG interaktif dengan pemilihan periode dan tabel nilai tepat.
+- Grafik selalu harian, maksimal 43 tanggal; tidak ada pengelompokan lintas tahun.
+- Grafik berhenti pada hari ini atau akhir periode magang, mana yang lebih awal.
+- Bulan mendatang menampilkan Periode belum dimulai tanpa indikator nol palsu.
+- Tanggal yang sudah berlangsung tanpa catatan transaksi selesai ditampilkan nol.
+- Statistik dan grafik diperbarui otomatis setelah simpan, edit, dan pembatalan.
+- Hasil periode lama disembunyikan selama menunggu data periode baru.
 
-Halaman Statistik dan Pengaturan masih berupa placeholder.
+Halaman Pengaturan masih berupa placeholder.
 
-Statistik, backup/restore, instalasi PWA, dan cache aplikasi untuk
+Ekspor laporan, backup/restore, instalasi PWA, dan cache aplikasi untuk
 penggunaan offline belum diimplementasikan. Penyimpanan transaksi
 lokal menggunakan IndexedDB sudah tersedia.
 
@@ -65,6 +94,9 @@ lokal menggunakan IndexedDB sudah tersedia.
 
 React, TypeScript, Vite, Tailwind CSS, React Router,
 Lucide React, Dexie, dan IndexedDB.
+
+Grafik menggunakan SVG tanpa dependensi grafik tambahan. Halaman Statistik
+dimuat terpisah saat dibuka agar kode grafik tidak membebani halaman awal.
 
 Pengujian menggunakan Vitest, fake-indexeddb,
 React Testing Library, dan jsdom.
@@ -192,5 +224,39 @@ npm run preview
 - Kegagalan baca dan total di luar batas aman tidak ditampilkan sebagai nol.
 - Query menggunakan index createdAt tanpa perubahan schema database.
 - Pengujian otomatis memakai database percobaan, bukan data browser pengguna.
+
+## Pemeriksaan Tahap 8
+
+- Total 319 test berhasil pada 12 file pengujian.
+- 40 test unit Statistik untuk periode magang, empat indikator, dan grafik harian.
+- 41 test filter Riwayat mencakup tanggal magang, pilihan tanggal tunggal, jam, dan rentang nominal.
+- 15 test integrasi Statistik, ditambah 9 test integrasi khusus Riwayat masa magang dan nominal.
+- 10 test edit/pembatalan tetap lulus dengan fixture tanggal selama magang.
+- ESLint, TypeScript, dan production build berhasil.
+- Semua perhitungan hanya memasukkan transaksi completed berdasarkan createdAt.
+- Batas mulai 25 Desember 2026 inklusif, batas akhir 6 Februari 2027 eksklusif.
+- Desember memuat 7 tanggal, Januari 31, Februari 5, dan seluruh magang 43.
+- Empat zona waktu diperiksa; seluruh batas menggunakan kalender lokal perangkat.
+- Tanggal mendatang tidak dibuat sebagai batang nol dan tidak ikut dihitung.
+- Bulan yang belum dimulai tidak menjalankan query transaksi atau menampilkan indikator nol.
+- Grafik dan tabel memakai data agregasi yang sama, hanya untuk tanggal yang sudah berlangsung.
+- Rekap akhir tetap dapat dibaca setelah 5 Februari dan grafik tidak bertambah lagi.
+- Riwayat menampilkan hari ini secara bawaan, serta mendukung Kemarin dan tanggal pilihan.
+- Input tanggal dibatasi 25 Desember-5 Februari melalui UI dan validasi business logic.
+- Draft filter baru diterapkan setelah Terapkan; input tidak valid mempertahankan hasil aktif.
+- Hapus pencarian dan filter membuka seluruh masa magang; Reset mengembalikan Hari ini.
+- Filter Nominal transaksi memakai harga asli (pembayaran dikurangi kembalian), dengan bawaan Semua nominal.
+- Rentang nominal: di bawah Rp100 ribu, Rp100–<250 ribu, Rp250–<500 ribu, Rp500 ribu–<1 juta, dan Rp1 juta ke atas.
+- Tepat Rp100 ribu, Rp250 ribu, Rp500 ribu, dan Rp1 juta masuk rentang yang dimulai pada nilai tersebut.
+- Nominal digabungkan dengan tanggal, jam, nama, status, dan pencarian menggunakan kondisi AND setelah Terapkan.
+- Reset serta Hapus pencarian dan filter mengembalikan nominal ke Semua nominal.
+- Batas nominal, pembaruan hasil setelah edit/pembatalan, dan kontrol Terapkan/Reset diuji.
+- Catatan di luar periode tetap tersimpan dan Kasir tidak dikunci setelah masa magang.
+- Tidak ada perubahan schema atau penghapusan database.
+- Indikator kosong menghasilkan nol; kegagalan baca dan overflow menghasilkan pesan jelas.
+- Query periode baru tidak menampilkan hasil lama selama loading.
+- Simpan, edit, pembatalan, percobaan ulang, dan pergantian hari diperiksa melalui database percobaan.
+- Route Statistik aplikasi dan kontrol pemilihan nilai grafik diuji.
+- Periode magang ditetapkan di src/constants/internship.ts untuk dipakai bersama.
 
 Pengujian langsung di Safari iPhone belum dilakukan.
