@@ -1,4 +1,3 @@
-import { Settings } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import {
   HashRouter,
@@ -6,12 +5,12 @@ import {
   Route,
   Routes,
 } from 'react-router-dom'
-import PagePlaceholder from './components/common/PagePlaceholder'
 import AppLayout from './components/layout/AppLayout'
 import CashierPage from './features/cashier/CashierPage'
 import TransactionHistoryPage from './features/transactions/TransactionHistoryPage'
 
 const StatisticsPage = lazy(() => import('./features/statistics/StatisticsPage'))
+const SettingsPage = lazy(() => import('./features/settings/SettingsPage'))
 
 export default function App() {
   return (
@@ -34,11 +33,9 @@ export default function App() {
           <Route
             path="pengaturan"
             element={
-              <PagePlaceholder
-                title="Pengaturan"
-                description="Kelola preferensi aplikasi dan cadangan data."
-                icon={Settings}
-              />
+              <Suspense fallback={<p role="status">Memuat pengaturan...</p>}>
+                <SettingsPage />
+              </Suspense>
             }
           />
 
