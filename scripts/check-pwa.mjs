@@ -78,7 +78,7 @@ let browserProcess
 let diagnosticPage
 const connections = []
 try {
-  await build({ root, base, logLevel: 'error', build: { outDir: firstDir, emptyOutDir: true } })
+  await build({ root, mode: 'pages', logLevel: 'error', build: { outDir: firstDir, emptyOutDir: true } })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const url = `http://127.0.0.1:${server.address().port}${base}`
   browserProcess = spawn(browserPath, [
@@ -183,7 +183,7 @@ try {
   await waitText('Simpan transaksi', oldTab)
   await click('200 rb', oldTab)
   await click('400 rb')
-  await build({ root, base, logLevel: 'error', build: { outDir: secondDir, emptyOutDir: true } })
+  await build({ root, mode: 'pages', logLevel: 'error', build: { outDir: secondDir, emptyOutDir: true } })
   activeDir = secondDir
   await page.evaluate(`navigator.serviceWorker.getRegistration().then(r => r.update())`)
   await waitText('Versi baru QuickCash tersedia')
