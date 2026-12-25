@@ -103,6 +103,24 @@ export function createTransactionRepository(
       .toArray()
   }
 
+  async function getByDateRange(
+    start: number,
+    end: number,
+  ): Promise<Transaction[]> {
+    if (
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      end <= start
+    ) {
+      throw new RangeError('Rentang waktu transaksi tidak valid.')
+    }
+
+    return database.transactions
+      .where('createdAt')
+      .between(start, end, true, false)
+      .toArray()
+  }
+
   async function update(
     id: string,
     input: CreateTransactionInput,
@@ -175,6 +193,7 @@ export function createTransactionRepository(
     create,
     getById,
     getAll,
+    getByDateRange,
     update,
     cancel,
   }

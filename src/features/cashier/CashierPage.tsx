@@ -1,4 +1,5 @@
 import MoneyInput from '../../components/common/MoneyInput'
+import DailySummaryCard from './components/DailySummaryCard'
 import HandoverPersonSelector from './components/HandoverPersonSelector'
 import QuickAmountButton from './components/QuickAmountButton'
 import {
@@ -46,6 +47,8 @@ export default function CashierPage() {
       <p className="mt-2 text-sm leading-6 text-slate-500">
         Catat pembayaran dan kembalian dengan mudah.
       </p>
+
+      <DailySummaryCard />
 
       <fieldset
         disabled={isSaving}
