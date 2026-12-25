@@ -16,8 +16,8 @@ selama magang **25 Desember 2026 sampai 5 Februari 2027**, sebanyak 43 tanggal k
 Batas ini mengatur Riwayat dan Statistik, bukan retensi atau penghapusan data.
 Catatan di luar periode tetap tersimpan; Kasir tetap dapat dipakai setelah magang.
 Tidak ada penghapusan otomatis setelah 30 hari atau saat berganti bulan.
-Backup/restore dan PWA offline sudah tersedia. Tahap berikutnya adalah hosting HTTPS
-dan pemeriksaan pemasangan pada iPhone fisik.
+Backup/restore dan PWA offline sudah tersedia. Konfigurasi GitHub Pages serta
+pengujian lokal siap; publikasi HTTPS dan pemeriksaan pada iPhone fisik masih menunggu.
 
 ## Status pengembangan
 
@@ -31,7 +31,8 @@ dan pemeriksaan pemasangan pada iPhone fisik.
 - Tahap 8: statistik dan grafik harian khusus masa magang selesai.
 - Tahap 9: backup dan restore JSON sederhana selesai.
 - Tahap 10: manifest, ikon, cache offline, dan pembaruan PWA selesai.
-- Tahap berikutnya: deployment HTTPS dan pengujian Safari/iPhone fisik.
+- Tahap 11: konfigurasi deployment GitHub Pages dan pengujian lokal selesai.
+- Menunggu: aktivasi Pages, merge/publikasi, dan pengujian Safari/iPhone fisik.
 
 ## Sudah tersedia
 
@@ -145,6 +146,33 @@ Untuk melihat hasil production build secara lokal:
 npm run preview
 ```
 
+## Deployment GitHub Pages
+
+Target setelah publikasi berhasil: **https://stevenlie25.github.io/quickcash/**.
+Alamat ini belum dinyatakan aktif sebelum workflow deployment berhasil.
+
+```powershell
+npm run build:pages
+npm run preview:pages
+```
+
+Buka path `/quickcash/` pada alamat preview, biasanya
+`http://localhost:4173/quickcash/`. Mode `pages` mengatur base `/quickcash/`;
+`npm run dev` serta build biasa tetap menggunakan `/`.
+Build Pages memeriksa semua tautan HTML, scope/start URL manifest, ikon,
+dan daftar precache, serta menolak file publikasi di luar jenis aset aplikasi.
+
+Workflow `.github/workflows/deploy.yml` menjalankan `npm ci`, seluruh test,
+lint, serta build/verifikasi Pages pada PR ke main dan push main.
+PR hanya menjalankan validasi. Publikasi hanya dari main setelah build berhasil,
+menggunakan artifact `dist`, environment `github-pages`, dan token bawaan GitHub.
+Pengujian browser `npm run test:pwa` tersedia secara lokal dan tidak dijalankan oleh workflow ini.
+
+Panduan aktivasi, publikasi pertama, troubleshooting, dan pengujian iPhone:
+[docs/deployment.md](docs/deployment.md).
+Data fiktif di localhost tidak ikut dipublikasikan. iPhone dapat mulai dari
+database kosong tanpa restore; backup/restore tetap tersedia untuk catatan nyata.
+
 ## PWA dan penggunaan offline
 
 Service worker hanya aktif pada production build. `npm run dev` menampilkan mode
@@ -179,17 +207,18 @@ Memerlukan Chrome atau Edge lokal. Jika lokasi browser berbeda, isi
 `QUICKCASH_BROWSER` dengan path executable. Skrip tidak mengunduh browser,
 tidak menggunakan profil pribadi, dan hanya menyimpan data sintetis dalam profil
 percobaan di `node_modules/.tmp/quickcash-pwa-check-*` (diabaikan Git).
-Skrip membangun dua versi production dengan base `/quickcash/`, lalu memeriksa
+Skrip membangun dua versi production memakai mode `pages` dengan base `/quickcash/`, lalu memeriksa
 offline, unduhan/restore JSON, pembaruan, dan persistensi database lewat browser headless.
 
 ### Persiapan iPhone dan hosting
 
 - Hosting harus HTTPS. Localhost di komputer dapat digunakan untuk pengujian;
   alamat HTTP jaringan lokal komputer belum memenuhi syarat service worker pada iPhone.
-- Gunakan base sesuai alamat hosting. Untuk subfolder, misalnya jalankan
-  `npm run build -- --base=/quickcash/`; scope, start URL, ikon, dan cache mengikuti base tersebut.
-- Sajikan `sw.js`, `index.html`, dan manifest dengan kebijakan revalidasi (`Cache-Control: no-cache`).
-  Aset bernama hash di `assets/` dapat memakai cache immutable. Berkas JavaScript harus memakai MIME JavaScript.
+- Untuk GitHub Pages repository ini, gunakan `npm run build:pages` dan `npm run preview:pages`.
+  Scope, start URL, ikon, dan cache mengikuti base `/quickcash/`.
+- Pada hosting yang menyediakan konfigurasi header, gunakan revalidasi untuk `sw.js`,
+  `index.html`, dan manifest; aset bernama hash dapat memakai cache immutable.
+  GitHub Pages mengelola header hostingnya sendiri. Tidak ada file `_headers` khusus platform lain.
 - Di Safari iPhone, buka alamat HTTPS, pilih **Bagikan → Tambahkan ke Layar Utama**.
   Buka aplikasi dari ikon dan pastikan status siap offline, kemudian uji mode pesawat.
 - Gunakan backup/restore untuk memindahkan catatan dari localhost ke alamat hosting.
@@ -414,3 +443,18 @@ Pengujian langsung penyimpanan file dan restore di Safari iPhone belum dilakukan
   pembaruan, tab lama mempertahankan input dan akses lazy route, versi baru dapat dimuat ulang offline.
 - Tidak ada perubahan schema database, penghapusan transaksi, atau dependensi npm tambahan.
 - Deployment HTTPS serta pemasangan dan pengujian Safari pada iPhone fisik belum dilakukan.
+
+## Pemeriksaan Tahap 11
+
+- Branch `feature/github-pages-deployment` disiapkan dari main yang bersih.
+- 448 test pada 18 file tetap lulus, lint dan TypeScript berhasil.
+- Build lokal biasa tetap menggunakan root; mode Pages menggunakan `/quickcash/`.
+- Build Pages dan verifikasi artifact berhasil: tautan, ikon, manifest, seluruh chunk,
+  dan 12 aset precache tersedia pada path yang benar.
+- Browser production mode Pages berhasil membuka ulang offline, menyimpan, mengedit,
+  membatalkan, mengunduh JSON, melakukan restore, dan memperbarui dua versi tanpa mengubah data.
+- Workflow menggunakan Node.js 24 serta Actions yang dipin ke commit dari contoh resmi Vite.
+- PR mendapat validasi tanpa publikasi; job deployment bergantung pada build main yang berhasil.
+- Hanya `dist` yang dipublikasikan. Tidak ada dependensi tambahan atau perubahan database.
+- Workflow belum dijalankan pada GitHub; pengaturan Pages, publikasi HTTPS,
+  serta pemasangan dan pengujian pada iPhone fisik masih perlu diselesaikan.
