@@ -1,6 +1,8 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { CASH_HANDOVER_PEOPLE } from '../../../types/transaction'
+import { INTERNSHIP_END, INTERNSHIP_LABEL, INTERNSHIP_START } from '../../../constants/internship'
 import {
+  AMOUNT_RANGE_OPTIONS,
   PERIOD_OPTIONS,
   type TransactionFilters,
 } from '../constants'
@@ -99,43 +101,21 @@ export default function TransactionFiltersPanel({
           </select>
         </div>
 
-        {value.period === 'custom' && (
-          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-            <div className="min-w-0">
-              <label
-                htmlFor="history-start-date"
-                className="block text-sm font-semibold text-slate-700"
-              >
-                Tanggal awal
-              </label>
-              <input
-                id="history-start-date"
-                type="date"
-                value={value.startDate}
-                onChange={(event) =>
-                  update('startDate', event.currentTarget.value)
-                }
-                className={fieldClassName}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <label
-                htmlFor="history-end-date"
-                className="block text-sm font-semibold text-slate-700"
-              >
-                Tanggal akhir
-              </label>
-              <input
-                id="history-end-date"
-                type="date"
-                value={value.endDate}
-                onChange={(event) =>
-                  update('endDate', event.currentTarget.value)
-                }
-                className={fieldClassName}
-              />
-            </div>
+        {value.period === 'date' && (
+          <div className="min-w-0">
+            <label htmlFor="history-date" className="block text-sm font-semibold text-slate-700">
+              Tanggal transaksi
+            </label>
+            <input
+              id="history-date"
+              type="date"
+              min={INTERNSHIP_START}
+              max={INTERNSHIP_END}
+              value={value.date}
+              onChange={(event) => update('date', event.currentTarget.value)}
+              className={fieldClassName}
+            />
+            <p className="mt-2 text-xs leading-5 text-slate-500">{INTERNSHIP_LABEL}</p>
           </div>
         )}
 
@@ -236,6 +216,33 @@ export default function TransactionFiltersPanel({
               ))}
             </select>
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="history-amount-range" className="block text-sm font-semibold text-slate-700">
+            Nominal transaksi
+          </label>
+          <select
+            id="history-amount-range"
+            value={value.amountRange}
+            onChange={(event) => {
+              const option = AMOUNT_RANGE_OPTIONS.find(
+                (item) => item.value === event.currentTarget.value,
+              )
+              if (option) update('amountRange', option.value)
+            }}
+            className={fieldClassName}
+          >
+            {AMOUNT_RANGE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs leading-5 text-slate-500">
+            Berdasarkan harga asli (uang dibayar − kembalian). Batas atas tidak termasuk;
+            tepat Rp1 juta masuk Rp1 juta ke atas.
+          </p>
         </div>
 
         <p className="text-xs leading-5 text-slate-500">

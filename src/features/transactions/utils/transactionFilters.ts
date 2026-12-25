@@ -2,11 +2,10 @@ import {
   CASH_HANDOVER_PEOPLE,
   type Transaction,
 } from '../../../types/transaction'
-import type {
-  TransactionFilters,
-  TransactionPeriod,
-} from '../constants'
+import { AMOUNT_RANGE_OPTIONS, type TransactionFilters } from '../constants'
+import { getInternshipBounds, INTERNSHIP_LABEL } from '../../../constants/internship'
 import { matchesTransactionSearch } from './transactionSearch'
+import { localDate, parseLocalDate } from '../../../utils/date'
 
 type DateRangeResult =
   | { valid: true; start: number; end: number }
@@ -15,34 +14,6 @@ type DateRangeResult =
 export type TransactionFilterResult =
   | { valid: true; transactions: Transaction[] }
   | { valid: false; error: string }
-
-function localDate(year: number, month: number, day: number): Date {
-  const date = new Date(0)
-  date.setHours(0, 0, 0, 0)
-  date.setFullYear(year, month, day)
-  return date
-}
-
-function parseLocalDate(value: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-
-  if (!match) return null
-
-  const year = Number(match[1])
-  const month = Number(match[2]) - 1
-  const day = Number(match[3])
-  const date = localDate(year, month, day)
-
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month ||
-    date.getDate() !== day
-  ) {
-    return null
-  }
-
-  return date
-}
 
 function parseTime(value: string): number | null {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value)
@@ -59,38 +30,21 @@ function getDateRange(
   if (filters.period === 'all') {
     return {
       valid: true,
-      start: Number.NEGATIVE_INFINITY,
-      end: Number.POSITIVE_INFINITY,
+      ...getInternshipBounds(),
     }
   }
 
-  if (filters.period === 'custom') {
-    const first = parseLocalDate(filters.startDate)
-    const last = parseLocalDate(filters.endDate)
-
-    if (first === null) {
-      return { valid: false, error: 'Isi tanggal awal yang valid.' }
+  if (filters.period === 'date') {
+    const selected = parseLocalDate(filters.date)
+    if (!selected) return { valid: false, error: 'Pilih tanggal yang valid.' }
+    const internship = getInternshipBounds()
+    if (selected.getTime() < internship.start || selected.getTime() >= internship.end) {
+      return { valid: false, error: `Pilih tanggal dalam masa magang: ${INTERNSHIP_LABEL}.` }
     }
-
-    if (last === null) {
-      return { valid: false, error: 'Isi tanggal akhir yang valid.' }
-    }
-
-    if (last.getTime() < first.getTime()) {
-      return {
-        valid: false,
-        error: 'Tanggal akhir harus sama atau setelah tanggal awal.',
-      }
-    }
-
     return {
       valid: true,
-      start: first.getTime(),
-      end: localDate(
-        last.getFullYear(),
-        last.getMonth(),
-        last.getDate() + 1,
-      ).getTime(),
+      start: selected.getTime(),
+      end: localDate(selected.getFullYear(), selected.getMonth(), selected.getDate() + 1).getTime(),
     }
   }
 
@@ -102,10 +56,7 @@ function getDateRange(
   const month = now.getMonth()
   const day = now.getDate()
 
-  const ranges: Record<
-    Exclude<TransactionPeriod, 'all' | 'custom'>,
-    [Date, Date]
-  > = {
+  const ranges = {
     today: [
       localDate(year, month, day),
       localDate(year, month, day + 1),
@@ -114,19 +65,7 @@ function getDateRange(
       localDate(year, month, day - 1),
       localDate(year, month, day),
     ],
-    last7days: [
-      localDate(year, month, day - 6),
-      localDate(year, month, day + 1),
-    ],
-    thisMonth: [
-      localDate(year, month, 1),
-      localDate(year, month + 1, 1),
-    ],
-    thisYear: [
-      localDate(year, 0, 1),
-      localDate(year + 1, 0, 1),
-    ],
-  }
+  } as const
 
   if (!Object.hasOwn(ranges, filters.period)) {
     return { valid: false, error: 'Periode tidak dikenali.' }
@@ -150,6 +89,7 @@ export function filterTransactions(
   const dateRange = getDateRange(filters, now)
 
   if (dateRange.valid === false) return dateRange
+  const internship = getInternshipBounds()
 
   const startMinute =
     filters.startTime === '' ? 0 : parseTime(filters.startTime)
@@ -186,6 +126,13 @@ export function filterTransactions(
     return { valid: false, error: 'Filter status tidak dikenali.' }
   }
 
+  const amountRange = AMOUNT_RANGE_OPTIONS.find(
+    (option) => option.value === filters.amountRange,
+  )
+  if (!amountRange) {
+    return { valid: false, error: 'Filter nominal tidak dikenali.' }
+  }
+
   const matching = transactions.filter((transaction) => {
     const date = new Date(transaction.createdAt)
 
@@ -207,9 +154,14 @@ export function filterTransactions(
     return (
       transaction.createdAt >= dateRange.start &&
       transaction.createdAt < dateRange.end &&
+      transaction.createdAt >= internship.start &&
+      transaction.createdAt < internship.end &&
       minute >= startMinute &&
       minute < endMinute &&
       matchesPerson &&
+      (amountRange.value === 'all' ||
+        (transaction.transactionAmount >= amountRange.min &&
+          transaction.transactionAmount < amountRange.max)) &&
       (filters.status === 'all' || transaction.status === filters.status) &&
       matchesTransactionSearch(transaction, query)
     )

@@ -2,6 +2,7 @@ import { History } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDeviceTimeZone } from '../../utils/date'
+import { getInternshipBounds, INTERNSHIP_LABEL } from '../../constants/internship'
 import TransactionCard from './components/TransactionCard'
 import TransactionFiltersPanel from './components/TransactionFiltersPanel'
 import TransactionSearch from './components/TransactionSearch'
@@ -13,8 +14,12 @@ export default function TransactionHistoryPage() {
   const [actionFeedback, setActionFeedback] = useState<string | null>(null)
   const timeZone = getDeviceTimeZone()
 
-  const transactions =
-    history?.status === 'ready' ? history.transactions : []
+  const internship = getInternshipBounds()
+  const transactions = history?.status === 'ready'
+    ? history.transactions.filter((transaction) =>
+        transaction.createdAt >= internship.start && transaction.createdAt < internship.end,
+      )
+    : []
 
   const {
     searchQuery,
@@ -48,6 +53,14 @@ export default function TransactionHistoryPage() {
       <p className="mt-2 text-xs text-slate-500">
         Zona waktu perangkat: {timeZone}
       </p>
+      <p className="mt-2 text-xs leading-5 text-slate-500">
+        Masa magang: {INTERNSHIP_LABEL}. Bawaan: hari ini.
+      </p>
+      {history?.status === 'ready' && history.transactions.length > transactions.length && (
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          Catatan di luar masa magang tetap tersimpan, tetapi tidak masuk daftar ini.
+        </p>
+      )}
 
       <TransactionSearch
         value={searchQuery}
@@ -104,7 +117,7 @@ export default function TransactionHistoryPage() {
       )}
 
       {history?.status === 'ready' && filtered.valid === true && (
-        history.transactions.length === 0 ? (
+        transactions.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center">
             <History
               size={32}
@@ -113,11 +126,11 @@ export default function TransactionHistoryPage() {
             />
 
             <h2 className="mt-4 text-lg font-semibold text-slate-900">
-              Belum ada transaksi
+              Belum ada transaksi selama magang
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Transaksi yang disimpan akan muncul di sini.
+              Transaksi yang dicatat pada periode magang akan muncul di sini.
             </p>
 
             <Link
@@ -131,7 +144,7 @@ export default function TransactionHistoryPage() {
           <div className="mt-6">
             <p role="status" className="text-xs leading-5 text-slate-500">
               Menampilkan {matchingTransactions.length} dari{' '}
-              {history.transactions.length} transaksi · Terbaru dahulu
+              {transactions.length} transaksi · Terbaru dahulu
             </p>
 
             {matchingTransactions.length === 0 ? (

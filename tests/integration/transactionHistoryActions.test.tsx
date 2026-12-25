@@ -25,19 +25,21 @@ let original: Transaction
 
 beforeEach(async () => {
   await db.open()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(1700000000000)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 25, 12))
   original = await transactionRepository.create({
     amountReceived: 300000,
     changeGiven: 26000,
     handedBy: 'Papa',
     notes: 'Catatan awal',
   })
-  clock.mockReturnValue(1700000060000)
+  vi.setSystemTime(new Date(2026, 11, 25, 12, 1))
 })
 
 afterEach(async () => {
   cleanup()
   vi.restoreAllMocks()
+  vi.useRealTimers()
   await db.delete()
 })
 
@@ -107,7 +109,7 @@ describe('edit transaksi dari Riwayat', () => {
       transactionAmount: 480000,
       handedBy: 'Mama',
       notes: 'Catatan baru',
-      updatedAt: 1700000060000,
+      updatedAt: original.createdAt + 60000,
     })
     await screen.findByRole('heading', { name: formatRupiah(480000) })
   })
@@ -272,8 +274,8 @@ describe('pembatalan transaksi dari Riwayat', () => {
     expect(await transactionRepository.getById(original.id)).toEqual({
       ...original,
       status: 'cancelled',
-      cancelledAt: 1700000060000,
-      updatedAt: 1700000060000,
+      cancelledAt: original.createdAt + 60000,
+      updatedAt: original.createdAt + 60000,
     })
     expect(await db.transactions.count()).toBe(1)
     expect(cancel).toHaveBeenCalledTimes(1)
