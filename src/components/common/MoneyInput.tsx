@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 interface MoneyInputProps {
   id: string
@@ -6,6 +6,7 @@ interface MoneyInputProps {
   value: number | null
   onValueChange: (value: number | null) => void
   error?: string
+  onAppendZeros?: () => void
   disabled?: boolean
 }
 
@@ -18,7 +19,9 @@ export default function MoneyInput({
   onValueChange,
   error,
   disabled = false,
+  onAppendZeros,
 }: MoneyInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
   const [isFocused, setIsFocused] = useState(false)
   const [inputError, setInputError] = useState<string | null>(null)
 
@@ -39,7 +42,8 @@ export default function MoneyInput({
         {label}
       </label>
 
-      <div className="relative">
+      <div className="flex items-start gap-2">
+      <div className="relative min-w-0 flex-1">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-slate-500"
@@ -48,6 +52,7 @@ export default function MoneyInput({
         </span>
 
         <input
+          ref={inputRef}
           id={id}
           type="text"
           inputMode="numeric"
@@ -96,6 +101,18 @@ export default function MoneyInput({
               : 'border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100'
           }`}
         />
+      </div>
+      {onAppendZeros && <button type="button" disabled={disabled} aria-label="Tambahkan tiga nol"
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => {
+          onAppendZeros()
+          inputRef.current?.focus()
+          requestAnimationFrame(() => {
+            const input = inputRef.current
+            if (input) input.setSelectionRange(input.value.length, input.value.length)
+          })
+        }}
+        className="min-h-14 shrink-0 rounded-2xl bg-green-50 px-4 text-base font-bold text-green-800 focus-visible:outline-2 focus-visible:outline-green-700 disabled:opacity-50">000</button>}
       </div>
 
       <p id={`${id}-hint`} className="mt-2 text-xs text-slate-500">

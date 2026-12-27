@@ -10,6 +10,7 @@ interface TransactionInput {
 }
 
 export interface TransactionErrors {
+  transactionAmount?: string
   amountReceived?: string
   changeGiven?: string
   handedBy?: string

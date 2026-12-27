@@ -63,7 +63,7 @@ async function openEdit() {
 }
 
 function changePayment(form: HTMLElement, amount: string) {
-  const input = within(form).getByLabelText('Uang dibayar')
+  const input = within(form).getByLabelText('Uang yang dibayarkan')
   fireEvent.focus(input)
   fireEvent.change(input, { target: { value: amount } })
 }
@@ -81,23 +81,23 @@ describe('edit transaksi dari Riwayat', () => {
     renderHistory()
     const form = await openEdit()
 
-    expect((within(form).getByLabelText('Uang dibayar') as HTMLInputElement).value)
-      .toBe('300000')
+    expect((within(form).getByLabelText('Uang yang dibayarkan') as HTMLInputElement).value)
+      .toBe('300.000')
     expect(within(form).getByRole('button', { name: 'Papa' })
       .getAttribute('aria-pressed')).toBe('true')
     expect((within(form).getByLabelText('Catatan (opsional)') as HTMLTextAreaElement).value)
       .toBe('Catatan awal')
 
     changePayment(form, '500000')
-    const changeInput = within(form).getByLabelText('Uang kembalian')
+    const changeInput = within(form).getByLabelText('Uang pembayaran (harga asli)')
     fireEvent.focus(changeInput)
-    fireEvent.change(changeInput, { target: { value: '20000' } })
+    fireEvent.change(changeInput, { target: { value: '480000' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Mama' }))
     fireEvent.change(within(form).getByLabelText('Catatan (opsional)'), {
       target: { value: '  Catatan baru  ' },
     })
 
-    expect(within(form).getByText(/^Rp\s480\.000$/)).toBeTruthy()
+    expect(within(form).getByText(/^Rp\s20\.000$/)).toBeTruthy()
     fireEvent.submit(form)
 
     await screen.findByText('Perubahan transaksi berhasil disimpan.')
@@ -121,21 +121,19 @@ describe('edit transaksi dari Riwayat', () => {
     const form = await openEdit()
 
     changePayment(form, '')
-    fireEvent.change(within(form).getByLabelText('Uang kembalian'), {
+    fireEvent.change(within(form).getByLabelText('Uang pembayaran (harga asli)'), {
       target: { value: '' },
     })
     expect(screen.queryByRole('alert')).toBeNull()
 
     fireEvent.submit(form)
-    expect(screen.getByRole('alert').textContent).toBe('Uang dibayar wajib diisi.')
-
-    changePayment(form, '300000')
+    expect(screen.getByRole('alert').textContent).toBe('Uang pembayaran (harga asli) wajib diisi.')
+    fireEvent.change(within(form).getByLabelText('Uang pembayaran (harga asli)'), { target: { value: '300000' } })
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.submit(form)
-    expect(screen.getByRole('alert').textContent)
-      .toBe('Isi uang kembalian atau tekan Pas.')
-
-    fireEvent.click(within(form).getByRole('button', { name: 'Pas' }))
+    expect(screen.getByRole('alert').textContent).toBe('Uang yang dibayarkan wajib diisi.')
+    changePayment(form, '300000')
+    fireEvent.click(within(form).getByRole('button', { name: 'Uang pas' }))
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.submit(form)
     expect(screen.getByRole('alert').textContent).toBe('Pilih yang menyerahkan uang.')
@@ -167,8 +165,8 @@ describe('edit transaksi dari Riwayat', () => {
     expect(document.activeElement).toBe(editButton)
     fireEvent.click(editButton)
     const reopened = screen.getByRole('form', { name: 'Edit transaksi' })
-    expect((within(reopened).getByLabelText('Uang dibayar') as HTMLInputElement).value)
-      .toBe('300000')
+    expect((within(reopened).getByLabelText('Uang yang dibayarkan') as HTMLInputElement).value)
+      .toBe('300.000')
   })
 
   it('mempertahankan draft saat gagal dan menyimpannya saat mencoba kembali', async () => {
@@ -184,7 +182,7 @@ describe('edit transaksi dari Riwayat', () => {
 
     expect((await screen.findByRole('alert')).textContent)
       .toBe('Perubahan belum tersimpan. Silakan coba lagi.')
-    expect((within(form).getByLabelText('Uang dibayar') as HTMLInputElement).value)
+    expect((within(form).getByLabelText('Uang yang dibayarkan') as HTMLInputElement).value)
       .toBe('500000')
     expect((within(form).getByLabelText('Catatan (opsional)') as HTMLTextAreaElement).value)
       .toBe('Draft jangan hilang')
@@ -195,7 +193,7 @@ describe('edit transaksi dari Riwayat', () => {
     expect(update).toHaveBeenCalledTimes(2)
     expect(await transactionRepository.getById(original.id)).toMatchObject({
       amountReceived: 500000,
-      transactionAmount: 474000,
+      transactionAmount: 274000,
       notes: 'Draft jangan hilang',
     })
   })
@@ -213,19 +211,19 @@ describe('edit transaksi dari Riwayat', () => {
     fireEvent.submit(form)
     fireEvent.submit(form)
     expect(update).toHaveBeenCalledTimes(1)
-    expect(within(form).getByLabelText('Uang dibayar').matches(':disabled')).toBe(true)
+    expect(within(form).getByLabelText('Uang yang dibayarkan').matches(':disabled')).toBe(true)
     expect(within(form).getByRole('button', { name: 'Batal edit' }).matches(':disabled'))
       .toBe(true)
 
     // Pertahanan hook juga mengabaikan event buatan pada kontrol terkunci.
     changePayment(form, '100000')
-    expect((within(form).getByLabelText('Uang dibayar') as HTMLInputElement).value)
+    expect((within(form).getByLabelText('Uang yang dibayarkan') as HTMLInputElement).value)
       .toBe('500000')
 
     await act(async () => {
       pending.resolve(await persistUpdate(original.id, {
         amountReceived: 500000,
-        changeGiven: 26000,
+        changeGiven: 226000,
         handedBy: 'Papa',
         notes: 'Catatan awal',
       }))

@@ -20,6 +20,13 @@ Backup/restore dan PWA offline sudah tersedia. Aplikasi telah dipublikasikan mel
 HTTPS di GitHub Pages. Pada 25 Desember 2026, pengguna mengonfirmasi penggunaan
 pada iPhone fisik berjalan sesuai, termasuk tanpa koneksi internet.
 
+## Revisi alur Kasir (27 Desember 2026)
+
+Alur terbaru memasukkan harga asli dan uang yang dibayarkan untuk menghitung kembalian.
+Tersedia tombol 000 khusus harga asli, Uang pas, dan catatan transaksi opsional.
+Panduan review dan perlindungan data: [docs/cashier-revision.md](docs/cashier-revision.md).
+Revisi ini masih menunggu review lokal dan belum dipublikasikan.
+
 ## Status pengembangan
 
 - Tahap 1: inisialisasi proyek selesai.
@@ -41,11 +48,14 @@ pada iPhone fisik berjalan sesuai, termasuk tanpa koneksi internet.
 - Header QuickCash dan akses Pengaturan.
 - Navigasi bawah: Kasir, Riwayat, dan Statistik.
 - Routing menggunakan HashRouter.
-- Input manual pembayaran dan kembalian dengan format rupiah.
+- Urutan Kasir: Yang menyerahkan uang, Uang pembayaran (harga asli), Uang yang dibayarkan, kembalian otomatis, dan Catatan (opsional).
+- Input manual harga asli dan uang yang dibayarkan dengan format rupiah.
 - Tombol pembayaran cepat 100 rb–1 juta dan tambahan +50 rb.
-- Tombol kembalian Pas, +5 rb, +10 rb, +20 rb, dan +50 rb.
+- Tombol `000` hanya di harga asli; menambahkan tiga nol dengan pemeriksaan batas integer aman.
+- Tombol Uang pas menyalin harga asli ke uang yang dibayarkan ketika ditekan.
 - Pilihan delapan nama orang yang menyerahkan uang.
-- Perhitungan harga asli secara otomatis.
+- Kembalian otomatis = uang yang dibayarkan dikurangi harga asli; kekurangan pembayaran ditampilkan dan tidak dapat disimpan.
+- Catatan opsional tersimpan bersama transaksi, dapat dicari/diedit di Riwayat.
 - Reset input pembayaran dan reset seluruh formulir.
 - Validasi nominal, pilihan nama, dan batas integer aman.
 - Pesan wajib isi muncul setelah menekan Simpan.
@@ -64,7 +74,7 @@ pada iPhone fisik berjalan sesuai, termasuk tanpa koneksi internet.
 - Riwayat secara bawaan menampilkan hari ini; pilihan lainnya Kemarin,
   Pilih tanggal dalam masa magang, dan Selama magang.
 - Filter diterapkan setelah menekan Terapkan.
-- Edit nominal, nama, dan catatan dengan perhitungan ulang harga asli.
+- Edit harga asli, uang yang dibayarkan, nama, dan catatan dengan perhitungan ulang kembalian.
 - Edit mempertahankan ID dan waktu pencatatan awal.
 - Pembatalan dengan konfirmasi tanpa menghapus record.
 - Transaksi yang dibatalkan tetap tersedia dan tidak dapat diedit.

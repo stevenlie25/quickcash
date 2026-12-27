@@ -1,3 +1,4 @@
+import { appendTripleZero, calculateChange, validateCashierInput } from '../utils/cashierInput'
 import { useRef, useState } from 'react'
 import { useUpdateBlocker } from '../../../pwa/updateBlockers'
 import {
@@ -10,8 +11,6 @@ import {
 } from '../constants'
 import {
   addAmount,
-  calculateTransactionAmount,
-  validateTransaction,
   type TransactionErrors,
 } from '../utils/transactionLogic'
 
@@ -25,17 +24,19 @@ export function useCashierForm(
     transactionRepository,
 ) {
   const [amountReceived, setAmountReceived] = useState<number | null>(null)
-  const [changeGiven, setChangeGiven] = useState<number | null>(null)
+  const [transactionAmount, setTransactionAmount] = useState<number | null>(null)
   const [handedBy, setHandedBy] = useState<CashHandoverPerson | null>(null)
   const [submitErrors, setSubmitErrors] = useState<TransactionErrors>({})
   const [operationErrors, setOperationErrors] = useState<TransactionErrors>({})
   const [isSaving, setIsSaving] = useState(false)
   const [saveFeedback, setSaveFeedback] = useState<SaveFeedback | null>(null)
 
+  const [notes, setNotes] = useState('')
   const submitLock = useRef(false)
-  useUpdateBlocker(amountReceived !== null || changeGiven !== null || handedBy !== null || isSaving)
+  useUpdateBlocker(amountReceived !== null || transactionAmount !== null || handedBy !== null || notes.length > 0 || isSaving)
 
   const errors: TransactionErrors = {
+    transactionAmount: operationErrors.transactionAmount ?? submitErrors.transactionAmount,
     amountReceived:
       operationErrors.amountReceived ?? submitErrors.amountReceived,
     changeGiven:
@@ -43,10 +44,7 @@ export function useCashierForm(
     handedBy: submitErrors.handedBy,
   }
 
-  const transactionAmount = calculateTransactionAmount(
-    amountReceived,
-    changeGiven,
-  )
+  const changeGiven = calculateChange(transactionAmount, amountReceived)
 
   function updatePayment(value: number | null) {
     if (submitLock.current) return
@@ -64,19 +62,33 @@ export function useCashierForm(
     }))
   }
 
-  function updateChange(value: number | null) {
+  function updatePrice(value: number | null) {
     if (submitLock.current) return
-
-    setChangeGiven(value)
+    setTransactionAmount(value)
     setSaveFeedback(null)
-    setSubmitErrors((current) => ({
-      ...current,
-      changeGiven: undefined,
-    }))
-    setOperationErrors((current) => ({
-      ...current,
-      changeGiven: undefined,
-    }))
+    setSubmitErrors((current) => ({ ...current, transactionAmount: undefined, amountReceived: undefined }))
+    setOperationErrors((current) => ({ ...current, transactionAmount: undefined }))
+  }
+
+  function updateNotes(value: string) {
+    if (submitLock.current) return
+    setNotes(value)
+    setSaveFeedback(null)
+  }
+
+  function appendZeros() {
+    if (submitLock.current) return
+    const result = appendTripleZero(transactionAmount)
+    if (!result.success) {
+      setOperationErrors((current) => ({ ...current, transactionAmount: result.error }))
+      return
+    }
+    updatePrice(result.value)
+  }
+
+  function payExact() {
+    if (submitLock.current || calculateChange(transactionAmount, transactionAmount) === null) return
+    updatePayment(transactionAmount)
   }
 
   function updateHandedBy(value: CashHandoverPerson) {
@@ -107,26 +119,10 @@ export function useCashierForm(
     updatePayment(result.value)
   }
 
-  function increaseChange(increment: number) {
-    if (submitLock.current) return
-
-    setSaveFeedback(null)
-    const result = addAmount(changeGiven, increment)
-
-    if (result.success === false) {
-      setOperationErrors((current) => ({
-        ...current,
-        changeGiven: result.error,
-      }))
-      return
-    }
-
-    updateChange(result.value)
-  }
-
   function clearForm() {
     setAmountReceived(null)
-    setChangeGiven(null)
+    setTransactionAmount(null)
+    setNotes('')
     setHandedBy(null)
     setSubmitErrors({})
     setOperationErrors({})
@@ -144,9 +140,9 @@ export function useCashierForm(
 
     setSaveFeedback(null)
 
-    const validation = validateTransaction({
+    const validation = validateCashierInput({
       amountReceived,
-      changeGiven,
+      transactionAmount,
       handedBy,
     })
 
@@ -159,7 +155,7 @@ export function useCashierForm(
     setIsSaving(true)
 
     try {
-      const transaction = await repository.create(validation.data)
+      const transaction = await repository.create({ ...validation.data, notes })
 
       clearForm()
       setSaveFeedback({
@@ -170,7 +166,7 @@ export function useCashierForm(
       return transaction
     } catch (error) {
       if (error instanceof TransactionValidationError) {
-        setSubmitErrors(error.errors)
+        setSubmitErrors({ ...error.errors, transactionAmount: error.errors.changeGiven })
       } else {
         setSaveFeedback({
           type: 'error',
@@ -192,10 +188,13 @@ export function useCashierForm(
     isSaving,
     saveFeedback,
     updatePayment,
-    updateChange,
+    updatePrice,
+    appendZeros,
+    payExact,
+    notes,
+    updateNotes,
     updateHandedBy,
     increasePayment,
-    increaseChange,
     saveTransaction,
     resetForm,
   }

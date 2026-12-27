@@ -96,41 +96,13 @@ export default function TransactionActions({
             disabled={actions.isSaving}
             className="mt-4 min-w-0 space-y-4 disabled:opacity-60"
           >
-            <MoneyInput
-              id={`${id}-payment`}
-              label="Uang dibayar"
-              value={actions.draft.amountReceived}
-              onValueChange={(value) =>
-                actions.updateDraft('amountReceived', value)
-              }
-              error={actions.errors.amountReceived}
-            />
-
-            <div>
-              <MoneyInput
-                id={`${id}-change`}
-                label="Uang kembalian"
-                value={actions.draft.changeGiven}
-                onValueChange={(value) =>
-                  actions.updateDraft('changeGiven', value)
-                }
-                error={actions.errors.changeGiven}
-              />
-              <button
-                type="button"
-                onClick={() => actions.updateDraft('changeGiven', 0)}
-                className={`${secondaryButton} mt-2`}
-              >
-                Pas
-              </button>
-            </div>
-
-            <HandoverPersonSelector
-              value={actions.draft.handedBy}
-              onValueChange={(value) => actions.updateDraft('handedBy', value)}
-              error={actions.errors.handedBy}
-              errorId={`${id}-person-error`}
-            />
+            <HandoverPersonSelector value={actions.draft.handedBy} onValueChange={(value) => actions.updateDraft('handedBy', value)} error={actions.errors.handedBy} errorId={`${id}-person-error`} />
+            <MoneyInput id={`${id}-price`} label="Uang pembayaran (harga asli)" value={actions.draft.transactionAmount}
+              onValueChange={(value) => actions.updateDraft('transactionAmount', value)} error={actions.errors.transactionAmount} onAppendZeros={actions.appendZeros} />
+            <MoneyInput id={`${id}-payment`} label="Uang yang dibayarkan" value={actions.draft.amountReceived}
+              onValueChange={(value) => actions.updateDraft('amountReceived', value)} error={actions.errors.amountReceived} />
+            <button type="button" disabled={!Number.isSafeInteger(actions.draft.transactionAmount) || (actions.draft.transactionAmount ?? 0) <= 0}
+              onClick={() => actions.updateDraft('amountReceived', actions.draft.transactionAmount)} className={secondaryButton}>Uang pas</button>
 
             <div>
               <label
@@ -151,15 +123,15 @@ export default function TransactionActions({
             </div>
 
             <div className="rounded-xl bg-green-50 p-3">
-              <p className="text-xs font-semibold text-green-800">Harga asli</p>
+              <p className="text-xs font-semibold text-green-800">{actions.changeGiven !== null && actions.changeGiven < 0 ? 'Uang masih kurang' : 'Kembalian'}</p>
               <p
                 aria-live="polite"
                 aria-atomic="true"
                 className="mt-1 break-words text-xl font-bold text-green-900 tabular-nums"
               >
-                {actions.transactionAmount === null
+                {actions.changeGiven === null
                   ? '-'
-                  : formatRupiah(actions.transactionAmount)}
+                  : formatRupiah(Math.abs(actions.changeGiven))}
               </p>
             </div>
 

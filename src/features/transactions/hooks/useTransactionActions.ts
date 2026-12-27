@@ -1,3 +1,4 @@
+import { appendTripleZero, calculateChange, validateCashierInput } from '../../cashier/utils/cashierInput'
 import { useRef, useState } from 'react'
 import { useUpdateBlocker } from '../../../pwa/updateBlockers'
 import {
@@ -8,14 +9,14 @@ import {
 } from '../../../database/repositories/transactionRepository'
 import type { CashHandoverPerson, Transaction } from '../../../types/transaction'
 import {
-  calculateTransactionAmount,
-  validateTransaction,
+
+
   type TransactionErrors,
 } from '../../cashier/utils/transactionLogic'
 
 interface EditDraft {
   amountReceived: number | null
-  changeGiven: number | null
+  transactionAmount: number | null
   handedBy: CashHandoverPerson | null
   notes: string
 }
@@ -31,7 +32,7 @@ export function useTransactionActions(
   const [mode, setMode] = useState<ActionMode>(null)
   const [draft, setDraft] = useState<EditDraft>(() => ({
     amountReceived: transaction.amountReceived,
-    changeGiven: transaction.changeGiven,
+    transactionAmount: transaction.transactionAmount,
     handedBy: transaction.handedBy,
     notes: transaction.notes ?? '',
   }))
@@ -46,7 +47,7 @@ export function useTransactionActions(
 
     setDraft({
       amountReceived: transaction.amountReceived,
-      changeGiven: transaction.changeGiven,
+      transactionAmount: transaction.transactionAmount,
       handedBy: transaction.handedBy,
       notes: transaction.notes ?? '',
     })
@@ -81,7 +82,7 @@ export function useTransactionActions(
     setErrorMessage(null)
 
     if (field !== 'notes') {
-      setErrors((current) => ({ ...current, [field]: undefined }))
+      setErrors((current) => ({ ...current, [field]: undefined, amountReceived: undefined }))
     }
   }
 
@@ -98,7 +99,7 @@ export function useTransactionActions(
       await operation()
     } catch (error) {
       if (error instanceof TransactionValidationError) {
-        setErrors(error.errors)
+        setErrors({ ...error.errors, transactionAmount: error.errors.changeGiven })
       } else {
         setErrorMessage(
           error instanceof TransactionNotFoundError ||
@@ -122,7 +123,7 @@ export function useTransactionActions(
   async function saveEdit() {
     if (savingLock.current || mode !== 'edit') return
 
-    const validation = validateTransaction(draft)
+    const validation = validateCashierInput(draft)
     setErrorMessage(null)
 
     if (validation.valid === false) {
@@ -142,6 +143,16 @@ export function useTransactionActions(
     )
   }
 
+  function appendZeros() {
+    if (savingLock.current) return
+    const result = appendTripleZero(draft.transactionAmount)
+    if (!result.success) {
+      setErrors((current) => ({ ...current, transactionAmount: result.error }))
+      return
+    }
+    updateDraft('transactionAmount', result.value)
+  }
+
   async function confirmCancel() {
     if (savingLock.current || mode !== 'cancel') return
 
@@ -158,14 +169,12 @@ export function useTransactionActions(
     errors,
     errorMessage,
     isSaving,
-    transactionAmount: calculateTransactionAmount(
-      draft.amountReceived,
-      draft.changeGiven,
-    ),
+    changeGiven: calculateChange(draft.transactionAmount, draft.amountReceived),
     startEdit,
     startCancel,
     close,
     updateDraft,
+    appendZeros,
     saveEdit,
     confirmCancel,
   }

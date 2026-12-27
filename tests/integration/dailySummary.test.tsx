@@ -94,7 +94,7 @@ describe('ringkasan harian dan database', () => {
     await waitFor(() => expectMetric('Transaksi', '0'))
 
     fireEvent.click(screen.getByRole('button', { name: '300 rb' }))
-    fireEvent.click(screen.getByRole('button', { name: '+20 rb' }))
+    fireEvent.change(screen.getByLabelText('Uang pembayaran (harga asli)'), { target: { value: '280000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Isma' }))
     fireEvent.click(screen.getByRole('button', { name: 'Simpan transaksi' }))
 
@@ -180,8 +180,9 @@ describe('ringkasan harian dan database', () => {
     renderCashier()
     await waitFor(() => expectMetric('Transaksi', '0'))
 
+    fireEvent.change(screen.getByLabelText('Uang pembayaran (harga asli)'), { target: { value: '100000' } })
     fireEvent.click(screen.getByRole('button', { name: '100 rb' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Pas' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Uang pas' }))
     fireEvent.click(screen.getByRole('button', { name: 'Stev' }))
     fireEvent.click(screen.getByRole('button', { name: 'Simpan transaksi' }))
 
@@ -189,7 +190,7 @@ describe('ringkasan harian dan database', () => {
     expectMetric('Transaksi', '0')
     expectMetric('Penjualan tercatat', formatRupiah(0))
     expect(await db.transactions.count()).toBe(0)
-    expect((screen.getByLabelText('Uang dibayar') as HTMLInputElement).value)
+    expect((screen.getByLabelText('Uang yang dibayarkan') as HTMLInputElement).value)
       .toBe('100.000')
   })
 
