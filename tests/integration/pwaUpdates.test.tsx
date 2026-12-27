@@ -158,10 +158,10 @@ describe('update blockers for transaction work', () => {
     second.unmount()
     expect(isUpdateBlocked()).toBe(false)
   })
-  it('blocks cashier updates for input including explicit zero change, then unlocks on reset', () => {
+  it('blocks cashier updates for input including zero price, then unlocks on reset', () => {
     const { result } = renderHook(() => useCashierForm())
     expect(isUpdateBlocked()).toBe(false)
-    act(() => result.current.updateChange(0))
+    act(() => result.current.updatePrice(0))
     expect(isUpdateBlocked()).toBe(true)
     act(() => result.current.resetForm())
     expect(isUpdateBlocked()).toBe(false)

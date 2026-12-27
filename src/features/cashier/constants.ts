@@ -13,12 +13,6 @@ export const PAYMENT_PRESETS = [
 
 export const PAYMENT_INCREMENT = 50000
 
-export const CHANGE_INCREMENTS = [
-  { label: '+5 rb', value: 5000 },
-  { label: '+10 rb', value: 10000 },
-  { label: '+20 rb', value: 20000 },
-  { label: '+50 rb', value: 50000 },
-] as const
 
 export {
   CASH_HANDOVER_PEOPLE,

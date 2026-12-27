@@ -47,7 +47,7 @@ function setupForm() {
 function fillValidForm(form: CashierForm) {
   act(() => {
     form.updatePayment(300000)
-    form.updateChange(26000)
+    form.updatePrice(274000)
     form.updateHandedBy('Papa')
   })
 }
@@ -68,64 +68,32 @@ afterEach(() => {
 })
 
 describe('useCashierForm', () => {
-  it('menampilkan pesan wajib isi hanya saat mencoba menyimpan', async () => {
+  it('menampilkan pesan wajib isi hanya setelah Simpan dan membersihkan error terkait', async () => {
     const { result, repository } = setupForm()
-
+    expect(result.current.errors.transactionAmount).toBeUndefined()
+    await act(async () => { await result.current.saveTransaction() })
+    expect(result.current.errors.transactionAmount).toEqual(expect.any(String))
+    act(() => result.current.updatePrice(274000))
+    expect(result.current.errors.transactionAmount).toBeUndefined()
     expect(result.current.errors.amountReceived).toBeUndefined()
-    expect(result.current.errors.changeGiven).toBeUndefined()
-    expect(result.current.errors.handedBy).toBeUndefined()
-
-    await act(async () => {
-      await result.current.saveTransaction()
-    })
-
-    expect(result.current.errors.amountReceived)
-      .toEqual(expect.any(String))
-
-    act(() => {
-      result.current.updatePayment(300000)
-    })
-
-    expect(result.current.errors.amountReceived).toBeUndefined()
-    expect(result.current.errors.changeGiven).toBeUndefined()
-
-    await act(async () => {
-      await result.current.saveTransaction()
-    })
-
-    expect(result.current.errors.changeGiven)
-      .toEqual(expect.any(String))
-
-    act(() => {
-      result.current.updateChange(0)
-    })
-
-    expect(result.current.errors.changeGiven).toBeUndefined()
-    expect(result.current.errors.handedBy).toBeUndefined()
-
-    await act(async () => {
-      await result.current.saveTransaction()
-    })
-
-    expect(result.current.errors.handedBy)
-      .toEqual(expect.any(String))
-
-    act(() => {
-      result.current.updateHandedBy('Papa')
-    })
-
+    await act(async () => { await result.current.saveTransaction() })
+    expect(result.current.errors.amountReceived).toEqual(expect.any(String))
+    act(() => result.current.updatePayment(300000))
+    await act(async () => { await result.current.saveTransaction() })
+    expect(result.current.errors.handedBy).toEqual(expect.any(String))
+    act(() => result.current.updateHandedBy('Papa'))
     expect(result.current.errors.handedBy).toBeUndefined()
     expect(repository.create).not.toHaveBeenCalled()
   })
 
-  it.each([300000, 300001])(
-    'menolak kembalian %s tanpa memanggil penyimpanan',
+  it.each([0, 273999])(
+    'menolak pembayaran kurang %s tanpa memanggil penyimpanan',
     async (change) => {
       const { result, repository } = setupForm()
       fillValidForm(result.current)
 
       act(() => {
-        result.current.updateChange(change)
+        result.current.updatePayment(change)
       })
 
       await act(async () => {
@@ -133,10 +101,10 @@ describe('useCashierForm', () => {
       })
 
       expect(repository.create).not.toHaveBeenCalled()
-      expect(result.current.errors.changeGiven)
+      expect(result.current.errors.amountReceived)
         .toEqual(expect.any(String))
-      expect(result.current.amountReceived).toBe(300000)
-      expect(result.current.changeGiven).toBe(change)
+      expect(result.current.amountReceived).toBe(change)
+      expect(result.current.transactionAmount).toBe(274000)
       expect(result.current.isSaving).toBe(false)
     },
   )
@@ -162,10 +130,10 @@ describe('useCashierForm', () => {
 
     act(() => {
       result.current.updatePayment(100000)
-      result.current.updateChange(0)
+      result.current.updatePrice(300000)
       result.current.updateHandedBy('Mama')
       result.current.increasePayment()
-      result.current.increaseChange(5000)
+      result.current.appendZeros()
       result.current.resetForm()
     })
 

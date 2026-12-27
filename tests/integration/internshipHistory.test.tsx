@@ -202,8 +202,9 @@ describe('Riwayat selama magang', () => {
   it('tidak mengunci pencatatan Kasir setelah magang berakhir', async () => {
     vi.setSystemTime(new Date(2027, 1, 6, 12))
     render(<MemoryRouter><CashierPage /></MemoryRouter>)
+    fireEvent.change(screen.getByLabelText('Uang pembayaran (harga asli)'), { target: { value: '100000' } })
     fireEvent.click(screen.getByRole('button', { name: '100 rb' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Pas' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Uang pas' }))
     fireEvent.click(screen.getByRole('button', { name: 'Stev' }))
     fireEvent.click(screen.getByRole('button', { name: 'Simpan transaksi' }))
     await screen.findByText('Transaksi berhasil disimpan di perangkat ini.')
