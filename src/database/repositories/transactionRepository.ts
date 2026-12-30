@@ -1,4 +1,5 @@
 import type { Transaction } from '../../types/transaction'
+import { isActiveHandoverPerson } from '../../types/transaction'
 import {
   validateTransaction,
   type TransactionErrors,
@@ -73,6 +74,9 @@ export function createTransactionRepository(
     input: CreateTransactionInput,
   ): Promise<Transaction> {
     const prepared = prepareInput(input)
+    if (!isActiveHandoverPerson(prepared.data.handedBy)) {
+      throw new TransactionValidationError({ handedBy: 'Pilih nama aktif untuk transaksi baru.' })
+    }
     const timestamp = Date.now()
 
     const transaction: Transaction = {

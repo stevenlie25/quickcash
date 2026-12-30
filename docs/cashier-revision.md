@@ -1,5 +1,8 @@
 # Revisi alur Kasir — 27 Desember 2026
 
+Catatan historis untuk revisi harga-asli-dahulu. Revisi lokal terbaru menambahkan dua mode
+input dan konfirmasi nama; lihat [dual-cashier-modes.md](dual-cashier-modes.md).
+
 Perubahan ini mengikuti instruksi revisi pengguna setelah dua hari kerja.
 Alur sebelumnya memakai input pembayaran dan kembalian untuk mencari harga asli.
 Alur sekarang menginput harga asli dan uang yang dibayarkan untuk menghitung kembalian.

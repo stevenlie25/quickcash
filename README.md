@@ -25,7 +25,22 @@ pada iPhone fisik berjalan sesuai, termasuk tanpa koneksi internet.
 Alur terbaru memasukkan harga asli dan uang yang dibayarkan untuk menghitung kembalian.
 Tersedia tombol 000 khusus harga asli, Uang pas, dan catatan transaksi opsional.
 Panduan review dan perlindungan data: [docs/cashier-revision.md](docs/cashier-revision.md).
-Revisi ini masih menunggu review lokal dan belum dipublikasikan.
+Revisi harga-asli-dahulu ini telah dipublikasikan melalui PR #12.
+
+## Revisi Tahap 1 — dua mode Kasir (30 Desember 2026)
+
+Implementasi lokal tersedia pada branch `feature/dual-cashier-modes`, menunggu review
+pengguna sebelum commit/push dan publikasi. Panduan: [docs/dual-cashier-modes.md](docs/dual-cashier-modes.md).
+
+- Input pembayaran: nama → harga asli → uang yang dibayarkan → kembalian otomatis.
+- Input kembalian: nama → kembalian → uang yang dibayarkan → harga asli otomatis.
+- Switch tepat di atas pilihan nama; draft valid dikonversi tanpa menukar makna nominal.
+- Nama aktif: Isma, Papa, Mama, Stev / Siwa, Risna, Sidul, Aulia.
+- Jika nominal valid tetapi nama kosong, Simpan membuka kartu pilihan nama.
+  Pilih nama lalu konfirmasi; pemilihan nama saja tidak menyimpan transaksi.
+- Abdul tetap didukung pada data arsip, editor, filter, pencarian, serta backup/restore.
+- Pengujian lokal: 517 test pada 22 file lulus; lint, build Pages dan browser offline berhasil.
+- Sesi kerja, analisis jam kerja, pembaruan warna/kontras, dan indikator penyimpanan belum ditambahkan.
 
 ## Status pengembangan
 
@@ -48,13 +63,14 @@ Revisi ini masih menunggu review lokal dan belum dipublikasikan.
 - Header QuickCash dan akses Pengaturan.
 - Navigasi bawah: Kasir, Riwayat, dan Statistik.
 - Routing menggunakan HashRouter.
-- Urutan Kasir: Yang menyerahkan uang, Uang pembayaran (harga asli), Uang yang dibayarkan, kembalian otomatis, dan Catatan (opsional).
-- Input manual harga asli dan uang yang dibayarkan dengan format rupiah.
+- Dua mode Kasir: nama, harga asli/kembalian, uang yang dibayarkan, hasil otomatis, dan Catatan (opsional).
+- Input numerik dengan format rupiah; kedua mode menghasilkan record transaksi yang sama.
 - Tombol pembayaran cepat 100 rb–1 juta dan tambahan +50 rb.
-- Tombol `000` hanya di harga asli; menambahkan tiga nol dengan pemeriksaan batas integer aman.
-- Tombol Uang pas menyalin harga asli ke uang yang dibayarkan ketika ditekan.
-- Pilihan delapan nama orang yang menyerahkan uang.
-- Kembalian otomatis = uang yang dibayarkan dikurangi harga asli; kekurangan pembayaran ditampilkan dan tidak dapat disimpan.
+- Tombol `000` di harga asli atau kembalian sesuai mode, bukan di uang yang dibayarkan.
+- Mode pembayaran: Uang pas menyalin harga asli ketika ditekan. Mode kembalian: Pas mengisi nol, dengan +5/+10/+20/+50 rb.
+- Delapan nama aktif dalam dua baris; nama Abdul dari transaksi lama tetap dipertahankan.
+- Kartu pilihan nama saat lupa memilih, dengan Batal dan konfirmasi Simpan terpisah.
+- Kembalian/harga asli dihitung sesuai mode; kekurangan pembayaran atau harga asli tidak positif ditolak untuk simpan.
 - Catatan opsional tersimpan bersama transaksi, dapat dicari/diedit di Riwayat.
 - Reset input pembayaran dan reset seluruh formulir.
 - Validasi nominal, pilihan nama, dan batas integer aman.
