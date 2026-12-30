@@ -1,7 +1,7 @@
 import {
-  CASH_HANDOVER_PEOPLE,
+  ACTIVE_HANDOVER_PEOPLE,
   type CashHandoverPerson,
-} from '../constants'
+} from '../../../types/transaction'
 
 interface HandoverPersonSelectorProps {
   value: CashHandoverPerson | null
@@ -26,7 +26,7 @@ export default function HandoverPersonSelector({
         </legend>
 
         <div className="grid grid-cols-4 gap-2">
-          {CASH_HANDOVER_PEOPLE.map((person) => (
+          {ACTIVE_HANDOVER_PEOPLE.map((person) => (
             <button
               key={person}
               type="button"
@@ -42,6 +42,8 @@ export default function HandoverPersonSelector({
             </button>
           ))}
         </div>
+
+        {value === 'Abdul' && <p className="mt-3 text-sm text-slate-600">Nama tersimpan: <strong>Abdul</strong> (nama lama). Tetap dipertahankan sampai Anda memilih nama lain.</p>}
 
         {error && (
           <p

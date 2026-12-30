@@ -114,7 +114,7 @@ try {
   diagnosticPage = page
   const text = (value) => `document.body.innerText.includes(${JSON.stringify(value)})`
   const waitText = (value, tab = page) => until(() => tab.evaluate(text(value)), value)
-  const click = (label, tab = page) => tab.evaluate(`(() => { const button = [...document.querySelectorAll('button')].find(b => b.getClientRects().length && b.textContent.trim() === ${JSON.stringify(label)}); if (!button || button.disabled) throw Error('Button unavailable: ' + ${JSON.stringify(label)}); button.click(); })()`)
+  const click = (label, tab = page) => tab.evaluate(`(() => { const button = [...document.querySelectorAll('button')].find(b => b.getClientRects().length && !b.matches(':disabled') && b.textContent.trim() === ${JSON.stringify(label)}); if (!button || button.disabled) throw Error('Button unavailable: ' + ${JSON.stringify(label)}); button.click(); })()`)
   const countRecords = (tab = page) => tab.evaluate(`new Promise((resolve, reject) => { const open = indexedDB.open('QuickCash'); open.onerror = () => reject(open.error); open.onsuccess = () => { const db = open.result; const request = db.transaction('transactions').objectStore('transactions').count(); request.onsuccess = () => { resolve(request.result); db.close(); }; request.onerror = () => reject(request.error); }; })`)
   const fillPrice = (value) => page.evaluate(`(() => { const input = document.querySelector('#transaction-amount'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)}); input.dispatchEvent(new Event('input', { bubbles: true })); })()`)
   const offline = (tab, value) => tab.send('Network.emulateNetworkConditions', { offline: value, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
@@ -126,7 +126,17 @@ try {
   assert.equal(manifest.start_url, base)
   await click('Mengerti')
   await fillPrice('274'); await click('000'); await click('300 rb');
-  assert.equal(await page.evaluate(`document.querySelector('#transaction-amount').value`), '274000'); await click('Isma'); await click('Simpan transaksi')
+  assert.equal(await page.evaluate(`document.querySelector('#transaction-amount').value`), '274000');
+  await click('Input kembalian');
+  assert.equal(await page.evaluate(`document.querySelector('#change-given').value`), '26.000');
+  await click('Input pembayaran');
+  await click('Simpan transaksi'); await waitText('Siapa yang menyerahkan uang?');
+  assert.equal(await page.evaluate(`!!document.activeElement.closest('dialog')`), true);
+  const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(workspace, 'name-sheet.png'), Buffer.from(shot.data, 'base64'));
+  console.log('Review screenshot: ' + join(workspace, 'name-sheet.png'));
+  assert.equal(await countRecords(), 0); await click('Sidul');
+  assert.equal(await countRecords(), 0); await click('Simpan transaksi')
   await until(async () => await countRecords() === 1, 'synthetic transaction saved')
   const readRecords = () => page.evaluate(`new Promise((resolve) => { const open = indexedDB.open('QuickCash'); open.onsuccess = () => { const db = open.result; const get = db.transaction('transactions').objectStore('transactions').getAll(); get.onsuccess = () => { resolve(get.result); db.close(); }; }; })`)
   console.log('PASS: production install, subpath manifest, and synthetic transaction save')
@@ -135,7 +145,10 @@ try {
   await page.send('Page.reload')
   await waitText('Simpan transaksi')
   assert.equal(await countRecords(), 1)
-  await fillPrice('480000'); await click('500 rb'); await click('Risna'); await click('Simpan transaksi')
+  await click('Input kembalian');
+  await page.evaluate(`(() => { const input = document.querySelector('#change-given'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '26'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await click('000'); await click('500 rb'); await click('Simpan transaksi'); await waitText('Siapa yang menyerahkan uang?');
+  await click('Risna'); await click('Simpan transaksi')
   await until(async () => await countRecords() === 2, 'offline transaction saved')
   for (const [hash, heading] of [['#/statistik', 'Statistik'], ['#/pengaturan', 'Backup JSON'], ['#/riwayat', 'Cari transaksi']]) {
     await page.evaluate(`location.hash = ${JSON.stringify(hash)}`)
@@ -191,6 +204,9 @@ try {
   await waitText('Versi baru QuickCash tersedia')
   assert.equal(await page.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Perbarui sekarang').disabled`), true)
   assert.equal(await page.evaluate(`document.querySelector('#amount-received').value`), '400.000')
+  await fillPrice('400000'); await click('Simpan transaksi'); await waitText('Siapa yang menyerahkan uang?');
+  assert.equal(await page.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Perbarui sekarang').disabled`), true);
+  await click('Batal');
   await click('Reset')
   await until(() => page.evaluate(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Perbarui sekarang' && !b.disabled)`), 'unlocked update')
   const oldNavigation = await oldTab.evaluate('performance.timeOrigin')
